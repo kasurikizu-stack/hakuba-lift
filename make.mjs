@@ -539,43 +539,52 @@ function shareHtml(d) {
   };
   const cards = joined(d.resorts).map(X => {
     const ps = (X.parts || [X]).map(x => part(x, X)), sum = k => ps.reduce((n, p) => n + p[k], 0);
-    return `<section id="${X.id}" data-run="${sum("run")}"><h2>${e(X.name)}<small>運行中 <b>${sum("run")}</b> / 予定 ${sum("plan")}</small></h2>${X.parts ? "" : ps[0].facts}${svgMap(X)}`
+    return `<section id="r-${X.id}" data-name="${e(X.name)}"><h2>${e(X.name)}<small>運行中 <b>${sum("run")}</b> / 予定 ${sum("plan")}</small></h2>${X.parts ? "" : ps[0].facts}${svgMap(X)}`
       + ps.map((p, i) => (X.parts ? `<h2 class="part">${e(X.parts[i].name)}${p.count}</h2>${p.facts}` : "") + `<div class="body">${p.body}</div>`).join("") + "</section>";
   }).join("\n");
   return `<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="600"><title>白馬バレー リフト・コース状況(非公式)</title>
 <style>
 :root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#edf2f4;color:#15262f;font:16px/1.6 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;-webkit-text-size-adjust:100%}
-main{max-width:1200px;margin:auto;padding:16px 12px 40px}h1{font-size:22px;line-height:1.3;margin:0}
-.time{font-size:17px;font-weight:700;color:#8a5300;margin:6px 0 0}.note{background:#fff0d2;color:#6b4000;border-radius:8px;padding:10px 12px;font-size:14px;margin:10px 0}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}nav a{background:#fff;border:1px solid #cfdadf;border-radius:18px;padding:5px 13px;color:inherit;text-decoration:none;font-size:15px}
-.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#546771;margin:0 0 12px;padding:0;list-style:none}.key i{display:inline-block;width:24px;height:6px;border-radius:3px;margin-right:5px;vertical-align:middle}.key i.c{height:4px;border-radius:2px}.key i.d{width:13px;height:13px;border-radius:50%}
+main{max-width:924px;margin:auto;padding:16px 12px 40px}h1{font-size:19px;line-height:1.3;margin:0}
+h1 small{font-size:13px;font-weight:500;color:#546771}.time{font-size:15px;color:#546771;margin:2px 0 10px}.time b{font-size:18px;color:#c94f00}.old{display:inline-block;background:#fff0d2;color:#6b4000;border-radius:8px;padding:4px 10px;font-size:14px;margin:0 0 10px}
+.one{display:block;max-width:900px;margin:0 auto}.one img{display:block;width:100%;height:auto;aspect-ratio:auto 3/4.07}.hint{font-size:13px;color:#546771;text-align:center;margin:8px 0 2px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 20px}nav a{background:#fff;border-radius:22px;min-height:44px;line-height:44px;padding:0 16px;color:inherit;text-decoration:none;font-size:15px}
+.bar{display:flex;justify-content:space-between;margin:0 0 4px}.bar a{min-height:44px;line-height:44px;text-decoration:none;font-size:16px}
+.detail header,.detail .one,.detail .hint,.detail nav{display:none}.detail .grid{display:block;max-width:760px;margin:0 auto}.detail .bar{max-width:760px;margin:0 auto 4px}
+@media(max-width:600px){.one{margin:0 -12px}}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#546771;margin:18px 0 0;padding:0;list-style:none}.key i{display:inline-block;width:24px;height:6px;border-radius:3px;margin-right:5px;vertical-align:middle}.key i.c{height:4px;border-radius:2px}.key i.d{width:13px;height:13px;border-radius:50%}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px;align-items:start}
 section{background:#fff;border-radius:12px;overflow:hidden;min-width:0}h2{display:flex;justify-content:space-between;align-items:baseline;margin:0;padding:11px 14px 0;font-size:20px}h2 small{font-size:14px;font-weight:500;color:#546771}h2 b{font-size:20px;color:#c94f00}
 h2.part{font-size:18px;border-top:1px solid #dbe4e8;margin-top:2px}svg+h2.part{border:0}.info{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 10px;padding:0 14px 8px;font-size:13px;color:#546771}svg{display:block;width:100%;height:auto;background:#cfd8d9}
 .body{padding:4px 14px 12px}h3{font-size:14px;margin:10px 0 0;color:#546771}.run{color:#c94f00}.plan{color:#1a4fb0}.doubt{color:#6b3fa0}.go{color:#0b7a35}.warn{color:#8a5300}
 p{margin:0;overflow-wrap:anywhere}p span{display:inline-block}details{margin-top:10px;color:#546771;font-size:15px}summary{cursor:pointer;padding:6px 0}.src{margin-top:8px;font-size:14px}a{color:#1d5f8a}
-footer{font-size:13px;color:#546771;margin-top:18px}button{font:inherit;min-height:44px;padding:0 16px;border:1px solid #cfdadf;border-radius:22px;background:#fff;color:inherit}button[aria-pressed=true]{background:#15262f;color:#fff}
-.pic{display:inline-block;min-height:44px;line-height:44px;padding:0 18px;margin:0 8px 8px 0;border-radius:22px;background:#15262f;color:#fff;text-decoration:none}
+footer{font-size:13px;color:#546771;margin-top:18px}
 [hidden]{display:none!important}
 </style></head><body><main>
-<h1>白馬バレー リフト・コース状況<small style="font-size:14px;font-weight:500;color:#546771"> 非公式</small></h1>
-<p class="time">${e(d.fetched)} 時点 / 運行中 ${running(all)}/${all.length}基</p>
-<p class="note" id="age">日中は20分ほどおきに自動で更新します(遅れることがあります)。滑りに行く前に公式ページで確認してください。${night ? "今は営業時間外の時刻に作られています。" : ""}</p>
+<header><h1>白馬バレー リフト<small> 非公式</small></h1>
+<p class="time">${e(d.fetched.slice(5))} 時点 ・ 運行中 <b>${running(all)}</b> / ${all.length}基</p></header>
+<p class="old" id="age" hidden></p>
 <!--PICTURE-->
-<button id="only" aria-pressed="false" hidden>運行中のリフトがあるスキー場だけ</button>
-<nav aria-label="スキー場">${joined(d.resorts).map(x => `<a href="#${x.id}">${e(x.name)}</a>`).join("")}</nav>
-<ul class="key"><li><i style="background:${LIFT_COLOR.run}"></i>運行中</li><li><i style="background:${PLAN}"></i>営業予定</li><li><i style="background:${DOUBT}"></i>要確認</li><li><i style="background:${INK.idle}"></i>運休</li><li><i class="c" style="background:${TRAIL};box-shadow:0 0 0 4px #fff"></i>コース</li><li><i class="d" style="background:${BADGE.open}"></i>オープン</li><li><i class="d" style="background:${BADGE.part};box-shadow:0 0 0 1px #8f7600"></i>一部オープン</li><li><i class="d" style="background:${BADGE.closed}"></i>クローズ・未定</li></ul>
+<nav aria-label="スキー場の詳細">${joined(d.resorts).map(x => `<a href="#${x.id}">${e(x.name)}</a>`).join("")}</nav>
+<div class="bar" hidden><a href="#">‹ 一覧</a><a id="next" href="#"></a></div>
 <div class="grid">
 ${cards}
 </div>
-<footer>「営業予定」は、公式サイトで「営業時間外」「準備中」などと出ているリフトです。翌日の運行を保証するものではありません。「要確認」は、公式で「運行中」でも、更新が古い・時間外・公式どうしで違うリフトです。公式サイトの情報を自動で読み取った非公式の略図です。強風などで急に止まることがあるので、最新の状況は現地の案内と<a href="https://www.hakubavalley.com/weather/">公式サイト</a>で確認してください。<br>地図: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>(ODbL) / コースの幅と標高: <a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院「全国最新写真(シームレス)」「標高タイル」</a>を加工して作成。範囲は目安で、滑走できる範囲を示すものではありません。</footer>
+<ul class="key"><li><i style="background:${LIFT_COLOR.run}"></i>運行中</li><li><i style="background:${PLAN}"></i>営業予定</li><li><i style="background:${DOUBT}"></i>要確認</li><li><i style="background:${INK.idle}"></i>運休</li><li><i class="c" style="background:${TRAIL};box-shadow:0 0 0 4px #fff"></i>コース</li><li><i class="d" style="background:${BADGE.open}"></i>オープン</li><li><i class="d" style="background:${BADGE.part};box-shadow:0 0 0 1px #8f7600"></i>一部オープン</li><li><i class="d" style="background:${BADGE.closed}"></i>クローズ・未定</li></ul>
+<footer>日中は20分ほどおきに自動で更新します(遅れることがあります)。「営業予定」は、公式サイトで「営業時間外」「準備中」などと出ているリフトです。翌日の運行を保証するものではありません。「要確認」は、公式で「運行中」でも、更新が古い・時間外・公式どうしで違うリフトです。公式サイトの情報を自動で読み取った非公式の略図です。強風などで急に止まることがあるので、最新の状況は現地の案内と<a href="https://www.hakubavalley.com/weather/">公式サイト</a>で確認してください。<br>地図: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>(ODbL) / コースの幅と標高: <a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院「全国最新写真(シームレス)」「標高タイル」</a>を加工して作成。範囲は目安で、滑走できる範囲を示すものではありません。</footer>
 </main><script>
 (function(){
-  var at=Date.parse(${JSON.stringify(d.fetched.replace(/\//g, "-").replace(" ", "T") + ":00+09:00")}),p=document.getElementById("age"),base=p.textContent,b=document.getElementById("only");
-  function tick(){var m=Math.max(0,Math.round((Date.now()-at)/6e4));p.textContent=(m<60?m+"分前":m<1440?Math.floor(m/60)+"時間前":Math.floor(m/1440)+"日前")+"の情報です。"+base}
-  tick();setInterval(tick,6e4);b.hidden=false;
-  b.onclick=function(){var on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);document.querySelectorAll("section").forEach(function(s){s.hidden=on&&s.dataset.run==="0"})};
+  var at=Date.parse(${JSON.stringify(d.fetched.replace(/\//g, "-").replace(" ", "T") + ":00+09:00")}),p=document.getElementById("age"),bar=document.querySelector(".bar"),next=document.getElementById("next"),S=[].slice.call(document.querySelectorAll("section")),top=0;
+  function tick(){var m=Math.round((Date.now()-at)/6e4);p.hidden=m<60;p.textContent=(m<1440?Math.floor(m/60)+"時間前":Math.floor(m/1440)+"日前")+"の情報です"}
+  function show(first){
+    var id=location.hash.slice(1),i=S.map(function(s){return s.id.slice(2)}).indexOf(id),was=document.body.className;
+    if(i>=0&&was!=="detail")top=window.pageYOffset;
+    document.body.className=i>=0?"detail":"home";bar.hidden=i<0;
+    S.forEach(function(s,k){s.hidden=k!==i});
+    if(i>=0){var n=S[(i+1)%S.length];next.href="#"+n.id.slice(2);next.textContent="次: "+n.dataset.name+" ›";window.scrollTo(0,0)}else if(!first)window.scrollTo(0,top);
+  }
+  tick();setInterval(tick,6e4);show(true);window.addEventListener("hashchange",function(){show(false)});
 })();
 <\/script></body></html>`;
 }
@@ -608,6 +617,6 @@ for (const id of ids) {
 let picture = "";
 try { if (makePicture(d, { BADGE, CASE_W, DOUBT, GH, GLINE, GO, GSPOT, INK, LIFT_COLOR, PLAN, PLAN_TEXT, RIDGE, RIM, SKY, TRAIL, TRAIL_W, areas, d, isGondola, isPlan, joined, jst, liftKind, mapName, mark, numColor, pictures, placeLabels, rim, rings, running, smooth, sortLifts, tagColor, when })) picture = `all.jpg?${d.fetched.replace(/\D/g, "")}`; } catch (e) { console.log(`1枚の画像: ${e}`); }
 console.log(`1枚の画像: ${picture || "なし"}`);
-writeFileSync("public/index.html", shareHtml(d).replace("<!--PICTURE-->", picture ? `<a class="pic" href="${picture}">全部を1枚の画像で見る</a>` : ""));
+writeFileSync("public/index.html", shareHtml(d).replace("<!--PICTURE-->", picture ? `<a class="one" href="${picture}"><img src="${picture}" alt="全スキー場のリフトとコースの状況を1枚にまとめた画像"></a><p class="hint">押すと大きく開きます。下のボタンから各スキー場の詳細へ</p>` : ""));
 writeFileSync("public/data.json", mem[savePath]);
 for (const x of d.resorts) console.log([x.name, x.own ? "スキー場公式" : "白馬バレー公式", x.updated, `運行中${running(x.lifts)}/${x.lifts.length}`, x.courses ? `コース${x.courses.list.length}${x.courses.error ? " " + x.courses.error : ""}` : "コースなし", x.error].join(" | "));
