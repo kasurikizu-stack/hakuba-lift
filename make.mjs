@@ -1,6 +1,7 @@
 // 白馬バレーのリフト・コース状況ページを作る。build_site.py で自動生成したファイル
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { ids, fileName, makeRelief } from "./relief.mjs";
+import { makePicture } from "./picture.mjs";
 // 地図のデータ(map/名前1.json, 名前2.json …)
 const mapData = (name, n) => Object.assign({}, ...Array.from({ length: n }, (_, i) => JSON.parse(readFileSync(new URL(`map/${name}${i + 1}.json`, import.meta.url), "utf8"))));
 const mem = {};
@@ -555,11 +556,13 @@ h2.part{font-size:18px;border-top:1px solid #dbe4e8;margin-top:2px}svg+h2.part{b
 .body{padding:4px 14px 12px}h3{font-size:14px;margin:10px 0 0;color:#546771}.run{color:#c94f00}.plan{color:#1a4fb0}.doubt{color:#6b3fa0}.go{color:#0b7a35}.warn{color:#8a5300}
 p{margin:0;overflow-wrap:anywhere}p span{display:inline-block}details{margin-top:10px;color:#546771;font-size:15px}summary{cursor:pointer;padding:6px 0}.src{margin-top:8px;font-size:14px}a{color:#1d5f8a}
 footer{font-size:13px;color:#546771;margin-top:18px}button{font:inherit;min-height:44px;padding:0 16px;border:1px solid #cfdadf;border-radius:22px;background:#fff;color:inherit}button[aria-pressed=true]{background:#15262f;color:#fff}
+.pic{display:inline-block;min-height:44px;line-height:44px;padding:0 18px;margin:0 8px 8px 0;border-radius:22px;background:#15262f;color:#fff;text-decoration:none}
 [hidden]{display:none!important}
 </style></head><body><main>
 <h1>白馬バレー リフト・コース状況<small style="font-size:14px;font-weight:500;color:#546771"> 非公式</small></h1>
 <p class="time">${e(d.fetched)} 時点 / 運行中 ${running(all)}/${all.length}基</p>
 <p class="note" id="age">日中は20分ほどおきに自動で更新します(遅れることがあります)。滑りに行く前に公式ページで確認してください。${night ? "今は営業時間外の時刻に作られています。" : ""}</p>
+<!--PICTURE-->
 <button id="only" aria-pressed="false" hidden>運行中のリフトがあるスキー場だけ</button>
 <nav aria-label="スキー場">${joined(d.resorts).map(x => `<a href="#${x.id}">${e(x.name)}</a>`).join("")}</nav>
 <ul class="key"><li><i style="background:${LIFT_COLOR.run}"></i>運行中</li><li><i style="background:${PLAN}"></i>営業予定</li><li><i style="background:${DOUBT}"></i>要確認</li><li><i style="background:${INK.idle}"></i>運休</li><li><i class="c" style="background:${TRAIL};box-shadow:0 0 0 4px #fff"></i>コース</li><li><i class="d" style="background:${BADGE.open}"></i>オープン</li><li><i class="d" style="background:${BADGE.part};box-shadow:0 0 0 1px #8f7600"></i>一部オープン</li><li><i class="d" style="background:${BADGE.closed}"></i>クローズ・未定</li></ul>
@@ -601,6 +604,10 @@ for (const id of ids) {
     console.log(`${id} 起伏: ${r && r.ok ? "前回のもの" : "作成"} ${Math.round(png.length / 1024)}KB`);
   } catch (e) { console.log(`${id} 起伏: ${e}`); }
 }
-writeFileSync("public/index.html", shareHtml(d));
+// 全部を1枚にした画像。作れなくてもページは出す
+let picture = "";
+try { if (makePicture(d, { BADGE, CASE_W, DOUBT, GH, GLINE, GO, GSPOT, INK, LIFT_COLOR, PLAN, PLAN_TEXT, RIDGE, RIM, SKY, TRAIL, TRAIL_W, areas, d, isGondola, isPlan, joined, jst, liftKind, mapName, mark, numColor, pictures, placeLabels, rim, rings, running, smooth, sortLifts, tagColor, when })) picture = `all.jpg?${d.fetched.replace(/\D/g, "")}`; } catch (e) { console.log(`1枚の画像: ${e}`); }
+console.log(`1枚の画像: ${picture || "なし"}`);
+writeFileSync("public/index.html", shareHtml(d).replace("<!--PICTURE-->", picture ? `<a class="pic" href="${picture}">全部を1枚の画像で見る</a>` : ""));
 writeFileSync("public/data.json", mem[savePath]);
 for (const x of d.resorts) console.log([x.name, x.own ? "スキー場公式" : "白馬バレー公式", x.updated, `運行中${running(x.lifts)}/${x.lifts.length}`, x.courses ? `コース${x.courses.list.length}${x.courses.error ? " " + x.courses.error : ""}` : "コースなし", x.error].join(" | "));
