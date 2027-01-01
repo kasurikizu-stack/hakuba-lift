@@ -1,5 +1,6 @@
 // 白馬バレーのリフト・コース状況ページを作る。build_site.py で自動生成したファイル
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { ids, fileName, makeRelief } from "./relief.mjs";
 // 地図のデータ(map/名前1.json, 名前2.json …)
 const mapData = (name, n) => Object.assign({}, ...Array.from({ length: n }, (_, i) => JSON.parse(readFileSync(new URL(`map/${name}${i + 1}.json`, import.meta.url), "utf8"))));
 const mem = {};
@@ -433,17 +434,9 @@ const areas = id => AREA[id].split("/").map(t => {
 });
 const TRAIL = "#b9d0dd";  // コースの色
 // 山の陰影(幅314の小さな画像を引き伸ばして使う)と稜線(横20ごとの高さ)。国土地理院の標高タイルから計算し、斜め上から見た形に直してある
-const RELIEF = mapData("relief", 1);
 // 細かい陰影を作るときの、地図ごとの位置合わせ。z=粗い標高(m)
-const FINE = {};
 // 国土地理院の標高(1mごと。無い所は5m、10m)を読み、山の陰影を細かく描く。画面には出さないWebViewの中で動かす
-// 保存した細かい陰影。無ければ埋め込みの粗い方を使う
-const finePath = id => fm.joinPath(fm.documentsDirectory(), `hakuba_yama${FINE[id].v}_${id}.txt`);
-const fineCache = {};
-function relief(id) {
-  if (!fineCache[id]) try { if (fm.fileExists(finePath(id))) fineCache[id] = fm.readString(finePath(id)); } catch (e) { console.log(e); }
-  return fineCache[id] || RELIEF[id];
-}
+const pictures = {};  // 地図の背景画像のファイル名
 const RIDGE = {"jiigatake":[-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40],"kashimayari":[8,6,6,8,9,6,-1,-8,-14,-20,-24,-25,-24,-27,-31,-35,-39,-40,-40,-39,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-37,-34,-34,-31],"sanosaka":[2,-3,-9,-13,-16,-17,-19,-20,-23,-26,-29,-33,-36,-37,-37,-38,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40],"iwatake":[-27,-24,-19,-14,-9,-12,-18,-21,-18,-12,-7,-4,-4,-5,-7,-8,-8,-7,-7,-6,-4,-3,-2,0,2,5,6,7,7,7,8,8,9,7,2,-2,-5,-7,-9,-12,-15,-18,-21,-24,-29,-34,-38,-38],"tsugaike":[-40,-40,-40,-40,-40,-40,-38,-38,-39,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40,-40],"goryu_hakuba47":[50,52,55,56,55,49,42,35,31,26,21,16,11,6,1,-4,-7,-7,-5,-1,3,7,9,7,8,11,17,23,27,30,34,36,38,40,42,46,50,56,61,63,63,64,68,75,82,85,84,84],"norikura_cortina":[33,38,43,43,41,37,34,32,31,28,25,22,19,16,15,18,22,25,24,22,20,23,26,29,34,40,45,49,52,55,59,62,64,66,67,69,70,70,70,72,76,80,82,85,85,85,86,86],"happo":[15,12,11,10,8,5,3,3,1,-2,-4,-4,-7,-10,-13,-18,-21,-25,-30,-34,-38,-40,-40,-40,-40,-40,-40,-40,-40,-40,-38,-35,-30,-26,-23,-18,-12,-6,-1,4,8,12,17,22,27,32,35,38]};
 const SKY = "#f7f9fa", RIM = "#97a8ae";  // 稜線の上と、コースのまわりの細い影
 const CASE_W = 6, TRAIL_W = 3;  // 線の両側に必ず残す白と、線の太さ
@@ -500,7 +493,7 @@ function svgMap(x) {
   };
 const track = rings(x.id).map(v => shape(smooth(v)).slice(0, -1)).join(""), land = areas(x.id).map(shape).join("");
   const band = (c, w) => `<path stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${track}"/>`;
-  let o = `<image href="data:image/jpeg;base64,${relief(x.id)}" width="940" height="${h}" preserveAspectRatio="none"/><path fill="${SKY}" d="M0 0L${RIDGE[x.id].map((y, i) => `${Math.min(i * 20, 940)} ${Math.max(y, 0)}`).join("L")}L940 0z"/>`
+  let o = `${pictures[x.id] ? `<image href="${pictures[x.id]}" width="940" height="${h}" preserveAspectRatio="none"/>` : ""}<path fill="${SKY}" d="M0 0L${RIDGE[x.id].map((y, i) => `${Math.min(i * 20, 940)} ${Math.max(y, 0)}`).join("L")}L940 0z"/>`
     + `<path stroke="${RIM}" stroke-width="4" stroke-linejoin="round" d="${land}"/>` + band(RIM, CASE_W + 3) + `<path fill="#fff" d="${land}"/>` + band("#fff", CASE_W) + band(TRAIL, TRAIL_W);
   for (const { q, w } of drawn) o += `<path d="M${q[0]} ${q[1]}L${q[2]} ${q[3]}" stroke="#fff" stroke-width="${w + 5}" stroke-linecap="round"/>`;
   for (const { q, c, w } of drawn) o += `<path d="M${q[0]} ${q[1]}L${q[2]} ${q[3]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><g fill="${INK.post}"><circle cx="${q[0]}" cy="${q[1]}" r="5"/><circle cx="${q[2]}" cy="${q[3]}" r="5"/></g>`;
@@ -596,6 +589,18 @@ const d = await fetchAll(prev);
 if (d.offline || !d.resorts.some(x => x.lifts.length)) { console.log("どこからも取れなかったので、ページは前のまま残します"); process.exit(1); }
 judge(d);
 mkdirSync("public", { recursive: true });
+// 背景は前に作ったものがあれば使い、無ければ作る。作れなくてもページは出す
+for (const id of ids) {
+  const name = fileName(id);
+  try {
+    const r = process.env.PAGE_URL ? await fetch(process.env.PAGE_URL.replace(/\/?$/, "/") + name).catch(() => null) : null;
+    const png = r && r.ok ? Buffer.from(await r.arrayBuffer()) : await makeRelief(id);
+    if (!png) { console.log(`${id} 起伏: 標高が足りません`); continue; }
+    writeFileSync("public/" + name, png);
+    pictures[id] = name;
+    console.log(`${id} 起伏: ${r && r.ok ? "前回のもの" : "作成"} ${Math.round(png.length / 1024)}KB`);
+  } catch (e) { console.log(`${id} 起伏: ${e}`); }
+}
 writeFileSync("public/index.html", shareHtml(d));
 writeFileSync("public/data.json", mem[savePath]);
 for (const x of d.resorts) console.log([x.name, x.own ? "スキー場公式" : "白馬バレー公式", x.updated, `運行中${running(x.lifts)}/${x.lifts.length}`, x.courses ? `コース${x.courses.list.length}${x.courses.error ? " " + x.courses.error : ""}` : "コースなし", x.error].join(" | "));
