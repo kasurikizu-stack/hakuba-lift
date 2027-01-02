@@ -581,10 +581,12 @@ h2.part{font-size:18px;border-top:1px solid #dbe4e8;margin-top:2px}svg+h2.part{b
 .body{padding:4px 14px 12px}h3{font-size:14px;margin:10px 0 0;color:#546771}.run{color:#c94f00}.plan{color:#1a4fb0}.doubt{color:#6b3fa0}.go{color:#0b7a35}.warn{color:#8a5300}
 p{margin:0;overflow-wrap:anywhere}p span{display:inline-block}details{margin-top:10px;color:#546771;font-size:15px}summary{cursor:pointer;padding:6px 0}.src{margin-top:8px;font-size:14px}a{color:#1d5f8a}
 footer{font-size:13px;color:#546771;margin-top:18px}
+.sw{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#d5dee1;border-radius:10px;padding:4px}.sw a{min-height:44px;line-height:44px;border-radius:7px;text-align:center;font-weight:700;font-size:16px;color:#43545c;text-decoration:none}.sw a[aria-current]{background:#fff;color:#15262f}header{margin-bottom:12px}
 [hidden]{display:none!important}
 </style></head><body><main>
 <header><h1>白馬バレー リフト<small> 非公式</small></h1>
-<p class="time">${e(d.fetched.slice(5))} 時点 ・ 運行中 <b>${running(all)}</b> / ${all.length}基</p></header>
+<p class="time">${e(d.fetched.slice(5))} 時点 ・ 運行中 <b>${running(all)}</b> / ${all.length}基</p>
+<div class="sw" role="navigation" aria-label="表示の切り替え"><a href="./" aria-current="page">運行状況</a><a href="wind.html">風リスク</a></div></header>
 <p class="old" id="age" hidden></p>
 <!--PICTURE-->
 <nav aria-label="各スキー場の公式の運行状況">${STATUS.map(([n, u]) => `<a href="${e(u)}">${n}<small> ↗</small></a>`).join("")}</nav>
