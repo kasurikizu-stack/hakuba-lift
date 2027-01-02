@@ -89,7 +89,7 @@ const CLOSED=['tsugaike/つが第1ペアリフト','tsugaike/栂池第1ペアリ
 const lift=(k,h)=>{const l=F[k];if(!l||CLOSED.includes(k))return null;const w=raw(A[idOf(k)][1],h);if(!w)return null;const c=coef(l,w[2]);return [w[0]*c,w[1]*c]};
 const sub=(a,h)=>{const d=D[day].a[a];return d.jma[h-8]==null&&raw(a,h)!=null};
 const keys=id=>Object.keys(F).filter(k=>idOf(k)===id);
-const compass=d=>['北','北東','東','南東','南','南西','西','北西'][Math.round(d/45)%8];
+const compass=d=>['北','北北東','北東','東北東','東','東南東','南東','南南東','南','南南西','南西','西南西','西','西北西','北西','北北西'][Math.round(d/22.5)%16];
 const rng=v=>{const a=Math.floor(v[0]),b=Math.floor(v[1]);return (a===b?b:a+'〜'+b)+'m/s'};
 const tag=(q,k)=>`<span class="tag b${q?lv(q[1]):'x'}">${q?L[lv(q[1])]:CLOSED.includes(k)?'今季休止':'計算なし'}</span>`;
 const strip=(k,at)=>`<span class="strip">${H.map(h=>{const q=lift(k,h);return `<i class="${q?'b'+lv(q[1]):'bx'}${h===at?' on':''}">${q?Math.floor(q[1])+'<small>m/s</small>'+(dirAt(idOf(k),h)==null?'':`<small>${compass(dirAt(idOf(k),h))}</small>`):'–'}</i>`}).join('')}</span>`;
@@ -140,7 +140,7 @@ function draw(){
  $('T1').textContent=`白馬 風リスク  ${D0} ${T}`;
  const f=!top.length?'この日の予報はまだありません':l?`${where(top[0])}${ALL[top[0]]}${n>1?`など${n}本`:''}が「${L[l]}」`:'全リフトで「低い」';
  $('T2').textContent=f;const w=[...f].reduce((n,c)=>n+(c.charCodeAt(0)<256?.6:1),0)*78;if(w>1860){$('T2').setAttribute('textLength',1860);$('T2').setAttribute('lengthAdjust','spacingAndGlyphs')}else $('T2').removeAttribute('textLength');
- for(const id of ORDER){const k=rank(keys(id))[0],q=k&&val(k),b=q?lv(q[1]):0,g=$('g-'+id);g.querySelector('rect').setAttribute('fill',['#dbe3e5','#d9c083','#a65a35','#74242f'][b]);const t=g.querySelector('text');t.setAttribute('fill',['#3b5059','#33270a','#fff','#fff'][b]);const wd=dirAt(id,hour),ar=g.querySelector('.ar');t.textContent=q?`${L[b]} ${wd==null?'':compass(wd)+' '}${Math.floor(q[1])}m/s`:'–';ar.style.display=q&&wd!=null?'':'none';if(wd!=null)ar.setAttribute('transform',`rotate(${flow(id,wd)})`);ar.setAttribute('stroke',['#3b5059','#33270a','#fff','#fff'][b])}
+ for(const id of ORDER){const k=rank(keys(id))[0],q=k&&val(k),b=q?lv(q[1]):0,g=$('g-'+id);g.querySelector('rect').setAttribute('fill',['#dbe3e5','#d9c083','#a65a35','#74242f'][b]);const t=g.querySelector('text');t.setAttribute('fill',['#3b5059','#33270a','#fff','#fff'][b]);const wd=dirAt(id,hour),ar=g.querySelector('.ar');t.textContent=q?`${L[b]} ${wd==null?'':compass(wd)+' '}${Math.floor(q[1])}m/s`:'–';t.setAttribute('font-size',t.textContent.length>13?33:38);ar.style.display=q&&wd!=null?'':'none';if(wd!=null)ar.setAttribute('transform',`rotate(${flow(id,wd)})`);ar.setAttribute('stroke',['#3b5059','#33270a','#fff','#fff'][b])}
  const s=$('all');s.setAttribute('viewBox',zoom?TILE[zoom]:FULL);s.setAttribute('class',zoom?'near':'far');
  $('nav').hidden=!zoom;if(zoom)$('next').textContent=`${A[ORDER[(ORDER.indexOf(zoom)+1)%ORDER.length]][0]} ›`;
  const ks=zoom?Object.keys(ALL).filter(k=>idOf(k)===zoom).sort((a,b)=>(val(b)?.[1]??-1)-(val(a)?.[1]??-1)):top.slice(0,12);
