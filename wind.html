@@ -56,8 +56,8 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 /*SVG*/
 <div class="w"><div class="pn" id="pn"></div><h2 id="lt"></h2><div id="ls"></div></div></main>
 <section class="note"><div class="w"><h2>確率ではなく、目安です</h2>
-<p>上空およそ1,900mの風は、気象庁の予報を使います。まだ出ていない先の時刻は、米国とドイツの予報の強い方で補い、精度は下がります。そこへ、リフト上端の高さ(低いほど弱める)、風上6kmまでの地形(高い山があるほど弱める)、線の向き(真横の風ほど強める)、風向き(西北西がいちばん強く、南や東ほど弱める)を掛けています。m/sはこの計算の目安で、現地の実測とは違います。</p>
-<p>尾根の突風、谷で曲がる風、山を越えて吹き下ろす風、リフトの種類の違い、雪や雷、点検による運休は入っていません。乗鞍のアルプス第11(山岳観光リフト)と栂池ロープウェイ、今季休止の栂池の2本(つが第1、栂池第1)は、色は付けますが、順位とスキー場の判定には入れていません。ほかにも、今季動いていないリフトにも色が付くことがあります。</p>
+<p>上空およそ1,900mの風は、気象庁の予報を使います。まだ出ていない先の時刻(※)は、米国とドイツの予報の強い方で補い、精度は下がります。そこへ、リフト上端の高さ(低いほど弱める)、風上6kmまでの地形(高い山があるほど弱める)、線の向き(真横の風ほど強める)、風向き(西北西がいちばん強く、南や東ほど弱める)を掛けています。m/sはこの計算の目安で、現地の実測とは違います。</p>
+<p>尾根の突風、谷で曲がる風、山を越えて吹き下ろす風、リフトの種類の違い、雪や雷、点検による運休は入っていません。乗鞍のアルプス第11(山岳観光リフト)と栂池ロープウェイは、色は付けますが、順位とスキー場の判定には入れていません。今季休止の栂池の2本(つが第1、栂池第1)は、灰色の点線で示し、計算しません。ほかに今季動いていないリフトがあれば、色が付くことがあります。</p>
 <p><b>風向き:</b> 「西」は、西から吹く風です。矢印は、地図の中で風が流れていく向きです(地図は山頂側が上で、北が上ではありません)。上空およそ1,900mの予報なので、尾根や谷では実際の向きが変わることがあります。</p>
 <p><b>× の見方:</b> 濃い×は、公式で「強風」「天候不良」などの理由があるか、一時停止・待機中のリフトです。薄い×は、それ以外の運休(営業期間外、理由の記載なしなど)です。今日の分だけ表示し、選んだ時刻に出ていた公式の内容を使います。</p>
 <p><b>出かける前に:</b> <a href="./">今のリフト運行状況</a></p>
@@ -73,7 +73,8 @@ const ALL=/*NAMES*/;
 const L=['低い','注意','高い','とても高い'], lv=v=>v>=15?3:v>=13?2:v>=11?1:0;
 const fac=m=>Math.max(.25,Math.min(1,.25+.75*(m-750)/1150));
 const jst=new Date(Date.now()+9*36e5), today=jst.toISOString().slice(0,10), nowH=jst.getUTCHours();
-let D=[], day=0, hour=9, pick={};
+let D=[], day=0, hour=9, pick={}, got=0, tried=0, bad=false, busy=false;
+const hm=t=>{const j=new Date(t+9*36e5).toISOString();return `${+j.slice(5,7)}/${+j.slice(8,10)} ${j.slice(11,16)}`};
 const WD='日月火水木金土', dn=d=>{const t=new Date(d+'T00:00Z');return `${t.getUTCMonth()+1}/${t.getUTCDate()}(${WD[t.getUTCDay()]})`};
 const idOf=k=>k.slice(0,k.indexOf('/')), esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const shade=(a,d)=>{const v=q=>{q=(q+16)%16;const i=Math.floor(q);return a[i]+(a[(i+1)%16]-a[i])*(q-i)},p=d/22.5;return .25*v(p-1)+.5*v(p)+.25*v(p+1)};
@@ -83,11 +84,14 @@ const wnw=d=>.5+.5*Math.max(0,Math.cos((d-300)*Math.PI/180));
 const coef=(l,d)=>fac(l[2])*(d==null?1:wnw(d)*Math.max(.6,Math.min(1.1,1.1-.015*Math.max(0,shade(l[3],d))))*(.9+.15*cross(l,d)));
 // 日本の予報を使う。まだ出ていない時刻だけ、米国とドイツの強い方
 const raw=(a,h)=>{const d=D[day].a[a],i=h-8,j=d.jma[i],v=(j!=null?[j]:[d.gfs[i],d.icon[i]]).filter(x=>x!=null),x=Math.max(...v);return v.length?[x,x,d.dir[i]]:null};
-const lift=(k,h)=>{const l=F[k];if(!l)return null;const w=raw(A[idOf(k)][1],h);if(!w)return null;const c=coef(l,w[2]);return [w[0]*c,w[1]*c]};
+// 今季は動かないリフト。色を付けず、計算もしない
+const CLOSED=['tsugaike/つが第1ペアリフト','tsugaike/栂池第1ペアリフト'];
+const lift=(k,h)=>{const l=F[k];if(!l||CLOSED.includes(k))return null;const w=raw(A[idOf(k)][1],h);if(!w)return null;const c=coef(l,w[2]);return [w[0]*c,w[1]*c]};
+const sub=(a,h)=>{const d=D[day].a[a];return d.jma[h-8]==null&&raw(a,h)!=null};
 const keys=id=>Object.keys(F).filter(k=>idOf(k)===id);
 const compass=d=>['北','北東','東','南東','南','南西','西','北西'][Math.round(d/45)%8];
 const rng=v=>{const a=Math.floor(v[0]),b=Math.floor(v[1]);return (a===b?b:a+'〜'+b)+'m/s'};
-const tag=q=>`<span class="tag b${q?lv(q[1]):'x'}">${q?L[lv(q[1])]:'計算なし'}</span>`;
+const tag=(q,k)=>`<span class="tag b${q?lv(q[1]):'x'}">${q?L[lv(q[1])]:CLOSED.includes(k)?'今季休止':'計算なし'}</span>`;
 const strip=(k,at)=>`<span class="strip">${H.map(h=>{const q=lift(k,h);return `<i class="${q?'b'+lv(q[1]):'bx'}${h===at?' on':''}">${q?Math.floor(q[1])+'<small>m/s</small>'+(dirAt(idOf(k),h)==null?'':`<small>${compass(dirAt(idOf(k),h))}</small>`):'–'}</i>`}).join('')}</span>`;
 // ---- 公式の運行状況(hakuba-lift の記録)。止まっているリフトに × を付ける ----
 // 2=天候や一時停止で止まっている 1=それ以外の運休 0=止まっていない
@@ -103,7 +107,7 @@ async function loadLog(){
 const offAt=()=>{if(!LOG||D[day]?.d!==today)return null;
  const cut=today.replace(/-/g,'/')+' '+(hour>=16?'15:59':String(hour).padStart(2,'0')+':59'),run=LOG.runs.filter(t=>t<=cut).pop();if(!run||run.slice(0,10)!==cut.slice(0,10))return null;
  return {t:run.slice(11),get:k=>LOG.o[k]?.filter(x=>x[0]<=cut).pop()?.slice(1)}};
-const ORDER=/*ORDER*/, TILE=/*TILE*/, FULL='/*FULL*/', SKIP=['norikura_cortina/アルプス第11ペアリフト（山岳観光リフト）','tsugaike/栂池ロープウェイ','tsugaike/つが第1ペアリフト','tsugaike/栂池第1ペアリフト']; // 山岳観光リフトと今季休止のリフトは、順位と見出しに入れない
+const ORDER=/*ORDER*/, TILE=/*TILE*/, FULL='/*FULL*/', SKIP=['norikura_cortina/アルプス第11ペアリフト（山岳観光リフト）','tsugaike/栂池ロープウェイ']; // 山岳観光リフトは順位と見出しに入れない
 const TURN=/*TURN*/;
 let zoom=null,OFF=null;
 // 風が流れていく向き(地図の中の角度。右が0、下が90)
@@ -119,14 +123,16 @@ function panel(){
  if(!k){$('pn').innerHTML='';$('pn').hidden=true;return}$('pn').hidden=false;
  const l=F[k],name=ALL[k],of=OFF?.get(k),ox=stop(of),note=of&&(ox||/風|天候|見合わせ/.test(of[1]))?`<span class="of">${ox?'<b class="ox">×</b> ':''}公式(${OFF.t}時点): ${esc(of[0])}${of[1]?'。'+esc(of[1]):''}</span>`:'';
  if(!l){$('pn').innerHTML=`<span class="n">${esc(name)}<small>位置の情報がなく、計算していません</small></span>${tag(null)}${note}`;return}
+ if(CLOSED.includes(k)){$('pn').innerHTML=`<span class="n">${esc(name)}<small>今季は休止のため、計算していません</small></span>${tag(null,k)}${note}`;return}
  const q=lift(k,hour),dir=raw(A[zoom][1],hour)?.[2],why=[];
  if(dir!=null){const s=shade(l[3],dir),c=cross(l,dir);why.push(s>=12?'風上の山で弱まる':s<=4?'風上が開けている':'');why.push(c>=.8?'真横に近い風':c<=.35?'線に沿う風':'斜めの風')}
- $('pn').innerHTML=`<span class="n">${esc(name)}<small>上端${l[2].toLocaleString()}m${why.filter(Boolean).map(t=>'、'+t).join('')}</small></span><span class="v"><b>${q?(dir==null?'':compass(dir)+'の風 ')+rng(q):'–'}</b>${tag(q)}</span>${note}<span class="strip hrs">${H.map(h=>`<i>${h}時</i>`).join('')}</span>${strip(k,hour)}`}
+ $('pn').innerHTML=`<span class="n">${esc(name)}<small>上端${l[2].toLocaleString()}m${why.filter(Boolean).map(t=>'、'+t).join('')}</small></span><span class="v"><b>${q?(dir==null?'':compass(dir)+'の風 ')+rng(q):'–'}</b>${tag(q)}</span>${note}<span class="strip hrs">${H.map(h=>`<i>${h}時${sub(A[zoom][1],h)?'※':''}</i>`).join('')}</span>${strip(k,hour)}${H.some(h=>sub(A[zoom][1],h))?'<span class="of">※ 気象庁の予報がまだなく、米国とドイツの予報で計算。精度は低めです</span>':''}`}
 function draw(){
  const d=D[day],D0=d.d===today?'今日 '+dn(d.d):dn(d.d),T=hour+'時';
  $('days').innerHTML=D.map((x,i)=>`<button aria-pressed="${i===day}" data-i="${i}">${x.d===today?'今日':dn(x.d)}</button>`).join('');
  $('hh').textContent=hour+'時';$('hour').value=hour;$('hour').setAttribute('aria-valuetext',hour+'時');
  document.querySelectorAll('#all [data-k]').forEach(g=>{const q=val(g.dataset.k);if(q)g.dataset.l=lv(q[1]);else delete g.dataset.l});
+ $('src').innerHTML=`<div class="w">予報の取得 ${hm(got)}${bad?'。その後の更新に失敗しました':''}${[0,1].some(a=>sub(a,hour))?'<br>※ この時刻は気象庁の予報がまだなく、米国とドイツの予報で計算。精度は低めです':''}</div>`;
  OFF=offAt();let nx=0;
  document.querySelectorAll('#all [data-x]').forEach(g=>{const v=OFF?stop(OFF.get(g.dataset.x)):0;g.dataset.s=v;if(v===2)nx++});
  $('K1').textContent=OFF?`天候などで停止 ${nx}本`:'止まっているリフトの×は、今日の営業時間だけ出ます';$('K2').style.display=$('K0').style.display=OFF?'':'none';$('K3').textContent=OFF?`その他の運休(公式 ${OFF.t}時点)`:'';
@@ -139,19 +145,25 @@ function draw(){
  $('nav').hidden=!zoom;if(zoom)$('next').textContent=`${A[ORDER[(ORDER.indexOf(zoom)+1)%ORDER.length]][0]} ›`;
  const ks=zoom?Object.keys(ALL).filter(k=>idOf(k)===zoom).sort((a,b)=>(val(b)?.[1]??-1)-(val(a)?.[1]??-1)):top.slice(0,12);
  $('lt').textContent=zoom?`${A[zoom][0]}の全リフト`:`風が強いリフト(${T})`;
- $('ls').innerHTML=ks.map(k=>{const q=val(k);return `<button class="r" data-k="${esc(k)}"><b>${stop(OFF?.get(k))===2?'<span class="ox" title="公式で停止中">× </span>':''}${zoom?'':esc(where(k))}${esc(ALL[k])}</b><span>${q?rng(q):''}</span>${tag(q)}</button>`}).join('');
+ $('ls').innerHTML=ks.map(k=>{const q=val(k);return `<button class="r" data-k="${esc(k)}"><b>${stop(OFF?.get(k))===2?'<span class="ox" title="公式で停止中">× </span>':''}${zoom?'':esc(where(k))}${esc(ALL[k])}</b><span>${q?rng(q):''}</span>${tag(q,k)}</button>`}).join('');
  panel()}
 const go=(id,k)=>{zoom=id;if(id&&k!==undefined)pick[id]=k;draw();scrollTo(0,0)};
 async function load(){
+ if(busy)return;busy=true;tried=Date.now();try{await load2()}finally{busy=false}}
+async function load2(){
+ const old=D[day]?.d;
  const u='https://api.open-meteo.com/v1/forecast?latitude=36.58,36.698&longitude=137.81,137.812&models=jma_seamless,gfs_seamless,icon_seamless&hourly=wind_speed_800hPa,wind_direction_800hPa&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=4';
  try{
   const c=new AbortController(),t=setTimeout(()=>c.abort(),9000),q=await fetch(u,{signal:c.signal});clearTimeout(t);
   if(!q.ok)throw 0;const j=await q.json(),T=j[0].hourly.time;
-  D=[...new Set(T.map(x=>x.slice(0,10)))].map(d=>({d,a:j.map(p=>{const g=k=>H.map(h=>{const v=p.hourly[k]?.[T.indexOf(`${d}T${String(h).padStart(2,'0')}:00`)];return v==null?null:+v}),o={};
+  const N=[...new Set(T.map(x=>x.slice(0,10)))].map(d=>({d,a:j.map(p=>{const g=k=>H.map(h=>{const v=p.hourly[k]?.[T.indexOf(`${d}T${String(h).padStart(2,'0')}:00`)];return v==null?null:+v}),o={};
    for(const m of M)o[m]=g(`wind_speed_800hPa_${m}_seamless`);const w=M.map(m=>g(`wind_direction_800hPa_${m}_seamless`));o.dir=H.map((_,i)=>w.map(z=>z[i]).find(z=>z!=null)??null);return o})}));
+  if(!N.length)throw 0;D=N;got=Date.now();bad=false;
  }catch(e){
+  if(D.length){bad=true;draw();return}
   $('src').innerHTML='<div class="w">風の予報を取得できませんでした。時間をおいて開き直してください。</div>';$('T2').textContent='予報を取得できませんでした';return}
  try{await loadLog()}catch(e){LOG=null}
+ const keep=D.findIndex(x=>x.d===old);if(keep>=0){day=keep;draw();return}
  const i=D.findIndex(x=>x.d===today);day=i<0?0:nowH>=16&&i+1<D.length?i+1:i;hour=day===i&&nowH>=8?Math.min(16,nowH):9;
 
  draw()}
@@ -163,5 +175,8 @@ $('all').addEventListener('click',e=>{const g=e.target.closest('[data-k]'),t=e.t
 $('all').addEventListener('keydown',e=>{const t=e.target.closest('.t');if(t&&!zoom&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(t.dataset.id,null)}});
 $('ls').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)go(idOf(b.dataset.k),b.dataset.k)});
 load();
+// 30分ごとに取り直す。画面に戻ったときも、古ければ取り直す。日付が変わったら開き直す
+const again=()=>{if(document.hidden)return;if(new Date(Date.now()+9*36e5).toISOString().slice(0,10)!==today)location.reload();else if(Date.now()-got>18e5&&Date.now()-tried>3e5)load()};
+setInterval(again,6e4);document.addEventListener('visibilitychange',again);
 }
 </script></body></html>
