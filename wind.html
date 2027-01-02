@@ -56,7 +56,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 /*SVG*/
 <div class="w"><div class="pn" id="pn"></div><h2 id="lt"></h2><div id="ls"></div></div></main>
 <section class="note"><div class="w"><h2>確率ではなく、目安です</h2>
-<p>上空およそ1,900mの風は、気象庁の予報を使います。まだ出ていない先の時刻(※)は、米国とドイツの予報の強い方で補い、精度は下がります。そこへ、リフト上端の高さ(低いほど弱める)、風上6kmまでの地形(高い山があるほど弱める)、線の向き(真横の風ほど強める)、風向き(西北西がいちばん強く、南や東ほど弱める)を掛けています。m/sはこの計算の目安で、現地の実測とは違います。</p>
+<p>上空およそ1,900mの風は、気象庁の予報を使います。まだ出ていない先の時刻(※)は、米国とドイツの予報の強い方で補い、精度は下がります。そこへ、リフト上端の高さ(低いほど弱める)、風上6kmまでの地形(高い山があるほど弱める)、線の向き(真横の風ほど強める)を掛けています。五竜・Hakuba47だけは、風向きの割合(西北西の風を重く、南や東の風を軽く見る)も掛けています。m/sはこの計算の目安で、現地の実測とは違います。</p>
 <p>尾根の突風、谷で曲がる風、山を越えて吹き下ろす風、リフトの種類の違い、雪や雷、点検による運休は入っていません。乗鞍のアルプス第11(山岳観光リフト)と栂池ロープウェイは、色は付けますが、順位とスキー場の判定には入れていません。今季休止の栂池の2本(つが第1、栂池第1)は、灰色の点線で示し、計算しません。ほかに今季動いていないリフトがあれば、色が付くことがあります。</p>
 <p><b>風向き:</b> 「西」は、西から吹く風です。矢印は、地図の中で風が流れていく向きです(地図は山頂側が上で、北が上ではありません)。上空およそ1,900mの予報なので、尾根や谷では実際の向きが変わることがあります。</p>
 <p><b>× の見方:</b> 濃い×は、公式で「強風」「天候不良」などの理由があるか、一時停止・待機中のリフトです。薄い×は、それ以外の運休(営業期間外、理由の記載なしなど)です。今日の分だけ表示し、選んだ時刻に出ていた公式の内容を使います。</p>
@@ -79,14 +79,14 @@ const WD='日月火水木金土', dn=d=>{const t=new Date(d+'T00:00Z');return `$
 const idOf=k=>k.slice(0,k.indexOf('/')), esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const shade=(a,d)=>{const v=q=>{q=(q+16)%16;const i=Math.floor(q);return a[i]+(a[(i+1)%16]-a[i])*(q-i)},p=d/22.5;return .25*v(p-1)+.5*v(p)+.25*v(p+1)};
 const cross=(l,d)=>Math.abs(Math.sin((d-l[1])*Math.PI/180));
-// 風向きの割合: 西北西(300度)で1、南や東で半分。五竜アルプス平の運休の実績から
+// 風向きの割合: 西北西(300度)で1、南や東で半分。五竜の運休の実績からなので、五竜・47だけに使う
 const wnw=d=>.5+.5*Math.max(0,Math.cos((d-300)*Math.PI/180));
-const coef=(l,d)=>fac(l[2])*(d==null?1:wnw(d)*Math.max(.6,Math.min(1.1,1.1-.015*Math.max(0,shade(l[3],d))))*(.9+.15*cross(l,d)));
+const coef=(l,d,id)=>fac(l[2])*(d==null?1:(id==='goryu_hakuba47'?wnw(d):1)*Math.max(.6,Math.min(1.1,1.1-.015*Math.max(0,shade(l[3],d))))*(.9+.15*cross(l,d)));
 // 日本の予報を使う。まだ出ていない時刻だけ、米国とドイツの強い方
 const raw=(a,h)=>{const d=D[day].a[a],i=h-8,j=d.jma[i],v=(j!=null?[j]:[d.gfs[i],d.icon[i]]).filter(x=>x!=null),x=Math.max(...v);return v.length?[x,x,d.dir[i]]:null};
 // 今季は動かないリフト。色を付けず、計算もしない
 const CLOSED=['tsugaike/つが第1ペアリフト','tsugaike/栂池第1ペアリフト'];
-const lift=(k,h)=>{const l=F[k];if(!l||CLOSED.includes(k))return null;const w=raw(A[idOf(k)][1],h);if(!w)return null;const c=coef(l,w[2]);return [w[0]*c,w[1]*c]};
+const lift=(k,h)=>{const l=F[k];if(!l||CLOSED.includes(k))return null;const w=raw(A[idOf(k)][1],h);if(!w)return null;const c=coef(l,w[2],idOf(k));return [w[0]*c,w[1]*c]};
 const sub=(a,h)=>{const d=D[day].a[a];return d.jma[h-8]==null&&raw(a,h)!=null};
 const keys=id=>Object.keys(F).filter(k=>idOf(k)===id);
 const compass=d=>['北','北北東','北東','東北東','東','東南東','南東','南南東','南','南南西','南西','西南西','西','西北西','北西','北北西'][Math.round(d/22.5)%16];
