@@ -654,11 +654,32 @@ async function readOld(name) {
   if (why === "404") return null;
   throw new Error(`${name} ${why}`);
 }
+// ---- 風の予報の記録(月ごとの CSV)。約3時間おきに、4日先までを残す ----
+// 列: 取った時刻, 地点(0=大町 1=白馬), 種類(gust は地上の突風、ほかは800hPaの風), 予報の日, 8〜16時の風速m/s, 8〜16時の風向(度)
+async function addForecast(out, now) {
+  const name = `fc-${now.slice(0, 7).replace("/", "-")}.csv`, old = out[name] || "", ms = t => Date.parse(t.replace(/\//g, "-").replace(" ", "T") + ":00+09:00");
+  const last = old.trim().split("\n").pop().slice(0, 16);
+  if (last && ms(now) - ms(last) < 170 * 6e4) return;
+  const MODELS = ["jma", "gfs", "icon"], H = [8, 9, 10, 11, 12, 13, 14, 15, 16];
+  const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=36.58,36.698&longitude=137.81,137.812&models=${MODELS.map(m => m + "_seamless")}&hourly=wind_speed_800hPa,wind_direction_800hPa,wind_gusts_10m&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=4`, { signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error(String(r.status));
+  const rows = [];
+  for (const [area, p] of (await r.json()).entries()) {
+    const T = p.hourly.time, pick = (key, day, n) => H.map(h => { const v = (p.hourly[key] || [])[T.indexOf(`${day}T${String(h).padStart(2, "0")}:00`)]; return v == null ? "" : (+v).toFixed(n); });
+    for (const day of new Set(T.map(t => t.slice(0, 10)))) for (const m of MODELS) for (const [kind, sp, dr] of [[m, "wind_speed_800hPa", "wind_direction_800hPa"], [m + "_gust", "wind_gusts_10m", ""]]) {
+      const v = pick(`${sp}_${m}_seamless`, day, 1);
+      if (v.some(Boolean)) rows.push([now, area, kind, day, v.join(" "), dr ? pick(`${dr}_${m}_seamless`, day, 0).join(" ") : ""].join(","));
+    }
+  }
+  if (!rows.length) throw new Error("中身が空");
+  out[name] = old + rows.join("\n") + "\n";
+}
 async function makeLog(d) {
   const name = `log-${d.fetched.slice(0, 7).replace("/", "-")}.csv`, out = {};
   const index = process.env.PAGE_URL ? await readOld("log.json") : null, names = index ? JSON.parse(index).files : [];
   for (const n of names) { const t = await readOld(n); if (t === null) throw new Error(`${n} が見つからない`); out[n] = t; }
   out[name] = addLog(out[name] || "", d);
+  try { await addForecast(out, d.fetched); } catch (e) { console.log(`風の予報の記録: 今回は見送り ${e}`); }
   return { ...out, "log.json": JSON.stringify({ updated: d.fetched, files: Object.keys(out).sort() }) };
 }
 let logs;
