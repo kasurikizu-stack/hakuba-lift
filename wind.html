@@ -60,6 +60,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 <p>上空およそ1,900mの風を、日本・米国・ドイツの3つの気象モデルで比べ、いちばん強い値を使います。そこへ、リフト上端の高さ(低いほど弱める)、風上6kmまでの地形(高い山があるほど弱める)、線の向き(真横の風ほど強める)を掛けています。割合はどれも仮の値です。</p>
 <p>2027年1月2日は、八方のグラートと黒菱第3が「高い」以上で、実際に終日運休でした。一方、「注意」でも止まったり乗車を制限したりしたリフトがあり、五竜と47は「高い」と出ても止まりませんでした。</p>
 <p>尾根の突風、谷で曲がる風、山を越えて吹き下ろす風、リフトの種類の違い、雪や雷、点検による運休は入っていません。乗鞍のアルプス第11(山岳観光リフト)と栂池ロープウェイは、2027年1月2日の公式の表示で運休中だったため、色は付けますが、順位とスキー場の判定には入れていません。今季動いていないリフトにも色が付くことがあります。</p>
+<p><b>風向き:</b> 「西」は、西から吹く風です。矢印は、地図の中で風が流れていく向きです(地図は山頂側が上で、北が上ではありません)。上空およそ1,900mの予報なので、尾根や谷では実際の向きが変わることがあります。</p>
 <p><b>× の見方:</b> 濃い×は、公式で「強風」「天候不良」などの理由があるか、一時停止・待機中のリフトです。薄い×は、それ以外の運休(営業期間外、理由の記載なしなど)です。今日の分だけ表示し、選んだ時刻に出ていた公式の内容を使います。</p>
 <p><b>出かける前に:</b> <a href="./">今のリフト運行状況</a></p>
 <p style="font-size:14px">予報: <a href="https://open-meteo.com/">Open-Meteo</a>(CC BY 4.0、気象庁・NOAA・DWDのモデルを加工)。標高: Open-Meteo(Copernicus DEM)。地図: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>(ODbL) / コースの幅と陰影: <a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院「全国最新写真(シームレス)」「標高タイル」</a>を加工して作成。範囲は目安です。</p></div></section>
@@ -86,7 +87,7 @@ const keys=id=>Object.keys(F).filter(k=>idOf(k)===id);
 const compass=d=>['北','北東','東','南東','南','南西','西','北西'][Math.round(d/45)%8];
 const rng=v=>{const a=Math.floor(v[0]),b=Math.floor(v[1]);return (a===b?b:a+'〜'+b)+'m/s'};
 const tag=q=>`<span class="tag b${q?lv(q[1]):'x'}">${q?L[lv(q[1])]:'計算なし'}</span>`;
-const strip=(k,at)=>`<span class="strip">${H.map(h=>{const q=lift(k,h);return `<i class="${q?'b'+lv(q[1]):'bx'}${h===at?' on':''}">${q?Math.floor(q[1])+'<small>m/s</small>':'–'}</i>`}).join('')}</span>`;
+const strip=(k,at)=>`<span class="strip">${H.map(h=>{const q=lift(k,h);return `<i class="${q?'b'+lv(q[1]):'bx'}${h===at?' on':''}">${q?Math.floor(q[1])+'<small>m/s</small>'+(dirAt(idOf(k),h)==null?'':`<small>${compass(dirAt(idOf(k),h))}</small>`):'–'}</i>`}).join('')}</span>`;
 // ---- 公式の運行状況(hakuba-lift の記録)。止まっているリフトに × を付ける ----
 // 2=天候や一時停止で止まっている 1=それ以外の運休 0=止まっていない
 const stop=s=>!s?0:/運休|休止|中止|停止|見合わせ|待機/.test(s[0])||/終日運休/.test(s[1])?(/風|天候|荒天|吹雪|雷/.test(s[1])||/一時停止|待機/.test(s[0])?2:1):0;
@@ -102,7 +103,11 @@ const offAt=()=>{if(!LOG||D[day]?.d!==today)return null;
  const cut=today.replace(/-/g,'/')+' '+(hour>=16?'15:59':String(hour).padStart(2,'0')+':59'),run=LOG.runs.filter(t=>t<=cut).pop();if(!run||run.slice(0,10)!==cut.slice(0,10))return null;
  return {t:run.slice(11),get:k=>LOG.o[k]?.filter(x=>x[0]<=cut).pop()?.slice(1)}};
 const ORDER=/*ORDER*/, TILE=/*TILE*/, FULL='/*FULL*/', SKIP=['norikura_cortina/アルプス第11ペアリフト（山岳観光リフト）','tsugaike/栂池ロープウェイ']; // 山岳観光リフトは順位と見出しに入れない
+const TURN=/*TURN*/;
 let zoom=null,OFF=null;
+// 風が流れていく向き(地図の中の角度。右が0、下が90)
+const flow=(id,d)=>{const r=(d+180)*Math.PI/180,x=Math.sin(r),y=-Math.cos(r),[a,b,c,e]=TURN[id];return Math.round(Math.atan2(c*x+e*y,a*x+b*y)*180/Math.PI)};
+const dirAt=(id,h)=>raw(A[id][1],h)?.[2]??null;
 const val=k=>lift(k,hour);
 const score=k=>SKIP.includes(k)?-1:val(k)?.[1]??-1;
 const rank=ks=>ks.filter(k=>score(k)>=0).sort((a,b)=>score(b)-score(a));
@@ -115,7 +120,7 @@ function panel(){
  if(!l){$('pn').innerHTML=`<span class="n">${esc(name)}<small>位置の情報がなく、計算していません</small></span>${tag(null)}${note}`;return}
  const q=lift(k,hour),dir=raw(A[zoom][1],hour)?.[2],why=[];
  if(dir!=null){const s=shade(l[3],dir),c=cross(l,dir);why.push(s>=12?'風上の山で弱まる':s<=4?'風上が開けている':'');why.push(c>=.8?'真横に近い風':c<=.35?'線に沿う風':'斜めの風')}
- $('pn').innerHTML=`<span class="n">${esc(name)}<small>上端${l[2].toLocaleString()}m${why.filter(Boolean).map(t=>'、'+t).join('')}</small></span><span class="v"><b>${q?rng(q):'–'}</b>${tag(q)}</span>${note}<span class="strip hrs">${H.map(h=>`<i>${h}時</i>`).join('')}</span>${strip(k,hour)}`}
+ $('pn').innerHTML=`<span class="n">${esc(name)}<small>上端${l[2].toLocaleString()}m${why.filter(Boolean).map(t=>'、'+t).join('')}</small></span><span class="v"><b>${q?(dir==null?'':compass(dir)+'の風 ')+rng(q):'–'}</b>${tag(q)}</span>${note}<span class="strip hrs">${H.map(h=>`<i>${h}時</i>`).join('')}</span>${strip(k,hour)}`}
 function draw(){
  const d=D[day],D0=d.d===today?'今日 '+dn(d.d):dn(d.d),T=hour+'時';
  $('days').innerHTML=D.map((x,i)=>`<button aria-pressed="${i===day}" data-i="${i}">${x.d===today?'今日':dn(x.d)}</button>`).join('');
@@ -128,7 +133,7 @@ function draw(){
  $('T1').textContent=`白馬 風リスク  ${D0} ${T}`;
  const f=!top.length?'この日の予報はまだありません':l?`${where(top[0])}${ALL[top[0]]}${n>1?`など${n}本`:''}が「${L[l]}」`:'全リフトで「低い」';
  $('T2').textContent=f;const w=[...f].reduce((n,c)=>n+(c.charCodeAt(0)<256?.6:1),0)*78;if(w>1860){$('T2').setAttribute('textLength',1860);$('T2').setAttribute('lengthAdjust','spacingAndGlyphs')}else $('T2').removeAttribute('textLength');
- for(const id of ORDER){const k=rank(keys(id))[0],q=k&&val(k),b=q?lv(q[1]):0,g=$('g-'+id);g.querySelector('rect').setAttribute('fill',['#dbe3e5','#d9c083','#a65a35','#74242f'][b]);const t=g.querySelector('text');t.setAttribute('fill',['#3b5059','#33270a','#fff','#fff'][b]);t.textContent=q?`${L[b]} ${Math.floor(q[1])}m/s`:'–'}
+ for(const id of ORDER){const k=rank(keys(id))[0],q=k&&val(k),b=q?lv(q[1]):0,g=$('g-'+id);g.querySelector('rect').setAttribute('fill',['#dbe3e5','#d9c083','#a65a35','#74242f'][b]);const t=g.querySelector('text');t.setAttribute('fill',['#3b5059','#33270a','#fff','#fff'][b]);const wd=dirAt(id,hour),ar=g.querySelector('.ar');t.textContent=q?`${L[b]} ${wd==null?'':compass(wd)+' '}${Math.floor(q[1])}m/s`:'–';ar.style.display=q&&wd!=null?'':'none';if(wd!=null)ar.setAttribute('transform',`rotate(${flow(id,wd)})`);ar.setAttribute('stroke',['#3b5059','#33270a','#fff','#fff'][b])}
  const s=$('all');s.setAttribute('viewBox',zoom?TILE[zoom]:FULL);s.setAttribute('class',zoom?'near':'far');
  $('nav').hidden=!zoom;if(zoom)$('next').textContent=`${A[ORDER[(ORDER.indexOf(zoom)+1)%ORDER.length]][0]} ›`;
  const ks=zoom?Object.keys(ALL).filter(k=>idOf(k)===zoom).sort((a,b)=>(val(b)?.[1]??-1)-(val(a)?.[1]??-1)):top.slice(0,12);

@@ -27,6 +27,9 @@ for(const id of Object.keys(GLINE)){
   out[id]={h,names:names.map(n=>[n,mapName(n)]),svg:o.replace(/\b\d+\.\d{2,}/g,n=>(+n).toFixed(1))};
 }
 
+// 地図は北が上ではないので、方角を地図の中の向きに直す行列(位置合わせの逆)を作る
+const turn = {};
+for (const [id, p] of Object.entries(JSON.parse(read("map/fine1.json")))) { const [a, b, c, d] = p.mi, k = a * d - b * c; turn[id] = [d / k, -b / k, -c / k * p.cy, a / k * p.cy].map(v => +v.toFixed(4)); }
 const { lifts, names } = JSON.parse(read("map/wind.json")), tile = {};
 let body = "", bottom = 0;
 COLS.forEach((col, c) => {
@@ -34,7 +37,7 @@ COLS.forEach((col, c) => {
   for (const id of col) {
     const { h, svg } = out[id], t = TITLE[id];
     tile[id] = `${x} ${y + 112} 940 ${h}`;
-    body += `<g class="t" data-id="${id}" tabindex="0" role="button" aria-label="${t}を拡大"><rect x="${x}" y="${y}" width="940" height="${112 + h}" fill="#fff"/><text class="h" x="${x + 22}" y="${y + 80}" font-size="62">${t}</text><g id="g-${id}"><rect x="${x + 496}" y="${y + 16}" width="430" height="80" rx="14"/><text x="${x + 711}" y="${y + 73}" font-size="48" font-weight="900"></text></g><svg x="${x}" y="${y + 112}" width="940" height="${h}" viewBox="0 0 940 ${h}">${svg}</svg></g>`;
+    body += `<g class="t" data-id="${id}" tabindex="0" role="button" aria-label="${t}を拡大"><rect x="${x}" y="${y}" width="940" height="${112 + h}" fill="#fff"/><text class="h" x="${x + 22}" y="${y + 80}" font-size="56">${t}</text><g id="g-${id}"><rect x="${x + 430}" y="${y + 16}" width="496" height="80" rx="14"/><text x="${x + 652}" y="${y + 70}" font-size="38" font-weight="900"></text><g transform="translate(${x + 890} ${y + 56})"><path class="ar" d="M-20 0H18M4-14L18 0L4 14" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></g><svg x="${x}" y="${y + 112}" width="940" height="${h}" viewBox="0 0 940 ${h}">${svg}</svg></g>`;
     y += 112 + h + 24;
   }
   bottom = Math.max(bottom, y);
@@ -44,7 +47,7 @@ const key = [[20, 430, "#dbe3e5", "#3b5059", "低い 10m/s未満"], [466, 440, "
 const X = '<path class="w" d="M-13-13L13 13M13-13L-13 13"/><path d="M-13-13L13 13M13-13L-13 13"/>', full = `0 0 1960 ${bottom}`;
 const svg = `<svg id="all" class="far" viewBox="${full}" fill="none" text-anchor="middle" role="group" aria-label="全スキー場のリフト図。色は風リスク"><text class="h" id="T1" x="24" y="110" font-size="82">白馬 風リスク</text><text class="h" id="T2" x="24" y="230" font-size="78">予報を読み込み中</text>${key}<g id="K0" class="far"><g class="x" data-s="2" transform="translate(54 444)">${X}</g></g><text id="K1" class="h" x="98" y="463" font-size="54"></text><g id="K2" class="far"><g class="x" data-s="1" transform="translate(800 444)">${X}</g></g><text id="K3" class="h" x="840" y="463" font-size="54"></text>${body}</svg>`;
 let page = read("wind.html");
-for (const [a, b] of [["/*SVG*/", svg], ["/*LIFTS*/", JSON.stringify(lifts)], ["/*NAMES*/", JSON.stringify(names)], ["/*ORDER*/", JSON.stringify(COLS.flat())], ["/*TILE*/", JSON.stringify(tile)], ["/*FULL*/", full]]) {
+for (const [a, b] of [["/*SVG*/", svg], ["/*LIFTS*/", JSON.stringify(lifts)], ["/*NAMES*/", JSON.stringify(names)], ["/*ORDER*/", JSON.stringify(COLS.flat())], ["/*TILE*/", JSON.stringify(tile)], ["/*FULL*/", full], ["/*TURN*/", JSON.stringify(turn)]]) {
   if (page.split(a).length !== 2) throw new Error(`ひな形に ${a} がない`);
   page = page.replace(a, () => b);
 }
