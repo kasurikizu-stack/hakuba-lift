@@ -56,9 +56,9 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 /*SVG*/
 <div class="w"><div class="pn" id="pn"></div><h2 id="lt"></h2><div id="ls"></div></div></main>
 <section class="note"><div class="w"><h2>確率ではなく、目安です</h2>
-<p>運休の基準はスキー場ごとに違い、公表された共通の数字はありません。ここでは、ペアリフトで多いとされる「15m/sで注意運転、18m/sで停止」を区切りに使っています(日本ケーブルの説明、<a href="https://weathernews.jp/news/202512/170136/">ウェザーニュース</a>)。</p>
-<p>上空およそ1,900mの風を、日本・米国・ドイツの3つの気象モデルで比べ、いちばん強い値を使います。そこへ、リフト上端の高さ(低いほど弱める)、風上6kmまでの地形(高い山があるほど弱める)、線の向き(真横の風ほど強める)を掛けています。割合はどれも仮の値です。</p>
-<p>尾根の突風、谷で曲がる風、山を越えて吹き下ろす風、リフトの種類の違い、雪や雷、点検による運休は入っていません。乗鞍のアルプス第11(山岳観光リフト)と栂池ロープウェイは、色は付けますが、順位とスキー場の判定には入れていません。今季動いていないリフトにも色が付くことがあります。</p>
+<p>色の区切りは、五竜アルプス平のリフトが風で止まった日の記録(昨季から今季、約180日)に合わせています。この場所では、風で止まった日はすべて「高い」以上でした。逆に「高い」以上の日のうち、実際に止まったのは約4割です。「高い」は、止まることもある日と見てください。ほかのスキー場では、まだ十分に確かめていません。</p>
+<p>上空およそ1,900mの風は、運休の実績といちばん合っていた気象庁の予報を使います。まだ出ていない先の時刻は、米国とドイツの予報の強い方で補い、精度は下がります。そこへ、リフト上端の高さ(低いほど弱める)、風上6kmまでの地形(高い山があるほど弱める)、線の向き(真横の風ほど強める)、風向き(西北西がいちばん強く、南や東ほど弱める)を掛けています。m/sはこの計算の目安で、現地の実測とは違います。</p>
+<p>尾根の突風、谷で曲がる風、山を越えて吹き下ろす風、リフトの種類の違い、雪や雷、点検による運休は入っていません。乗鞍のアルプス第11(山岳観光リフト)と栂池ロープウェイ、今季休止の栂池の2本(つが第1、栂池第1)は、色は付けますが、順位とスキー場の判定には入れていません。ほかにも、今季動いていないリフトにも色が付くことがあります。</p>
 <p><b>風向き:</b> 「西」は、西から吹く風です。矢印は、地図の中で風が流れていく向きです(地図は山頂側が上で、北が上ではありません)。上空およそ1,900mの予報なので、尾根や谷では実際の向きが変わることがあります。</p>
 <p><b>× の見方:</b> 濃い×は、公式で「強風」「天候不良」などの理由があるか、一時停止・待機中のリフトです。薄い×は、それ以外の運休(営業期間外、理由の記載なしなど)です。今日の分だけ表示し、選んだ時刻に出ていた公式の内容を使います。</p>
 <p><b>出かける前に:</b> <a href="./">今のリフト運行状況</a></p>
@@ -71,7 +71,7 @@ const A={jiigatake:['爺ガ岳',0],kashimayari:['鹿島槍',0],sanosaka:['さの
 // リフト: 「地図id/名前」→ [表示名, 線の向き(度), 上端m, 16方位それぞれの風上の仰角(度、北から時計回り)]
 const F=/*LIFTS*/;
 const ALL=/*NAMES*/;
-const L=['低い','注意','高い','とても高い'], lv=v=>v>=18?3:v>=15?2:v>=10?1:0;
+const L=['低い','注意','高い','とても高い'], lv=v=>v>=15?3:v>=13?2:v>=11?1:0;
 const fac=m=>Math.max(.25,Math.min(1,.25+.75*(m-750)/1150));
 const jst=new Date(Date.now()+9*36e5), today=jst.toISOString().slice(0,10), nowH=jst.getUTCHours();
 let D=[], day=0, hour=9, pick={};
@@ -79,8 +79,11 @@ const WD='日月火水木金土', dn=d=>{const t=new Date(d+'T00:00Z');return `$
 const idOf=k=>k.slice(0,k.indexOf('/')), esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const shade=(a,d)=>{const v=q=>{q=(q+16)%16;const i=Math.floor(q);return a[i]+(a[(i+1)%16]-a[i])*(q-i)},p=d/22.5;return .25*v(p-1)+.5*v(p)+.25*v(p+1)};
 const cross=(l,d)=>Math.abs(Math.sin((d-l[1])*Math.PI/180));
-const coef=(l,d)=>fac(l[2])*(d==null?1:Math.max(.6,Math.min(1.1,1.1-.015*Math.max(0,shade(l[3],d))))*(.9+.15*cross(l,d)));
-const raw=(a,h)=>{const d=D[day].a[a],v=M.map(k=>d[k][h-8]).filter(x=>x!=null);return v.length?[Math.min(...v),Math.max(...v),d.dir[h-8]]:null};
+// 風向きの割合: 西北西(300度)で1、南や東で半分。五竜アルプス平の運休の実績から
+const wnw=d=>.5+.5*Math.max(0,Math.cos((d-300)*Math.PI/180));
+const coef=(l,d)=>fac(l[2])*(d==null?1:wnw(d)*Math.max(.6,Math.min(1.1,1.1-.015*Math.max(0,shade(l[3],d))))*(.9+.15*cross(l,d)));
+// 日本の予報を使う。まだ出ていない時刻だけ、米国とドイツの強い方
+const raw=(a,h)=>{const d=D[day].a[a],i=h-8,j=d.jma[i],v=(j!=null?[j]:[d.gfs[i],d.icon[i]]).filter(x=>x!=null),x=Math.max(...v);return v.length?[x,x,d.dir[i]]:null};
 const lift=(k,h)=>{const l=F[k];if(!l)return null;const w=raw(A[idOf(k)][1],h);if(!w)return null;const c=coef(l,w[2]);return [w[0]*c,w[1]*c]};
 const keys=id=>Object.keys(F).filter(k=>idOf(k)===id);
 const compass=d=>['北','北東','東','南東','南','南西','西','北西'][Math.round(d/45)%8];
@@ -101,7 +104,7 @@ async function loadLog(){
 const offAt=()=>{if(!LOG||D[day]?.d!==today)return null;
  const cut=today.replace(/-/g,'/')+' '+(hour>=16?'15:59':String(hour).padStart(2,'0')+':59'),run=LOG.runs.filter(t=>t<=cut).pop();if(!run||run.slice(0,10)!==cut.slice(0,10))return null;
  return {t:run.slice(11),get:k=>LOG.o[k]?.filter(x=>x[0]<=cut).pop()?.slice(1)}};
-const ORDER=/*ORDER*/, TILE=/*TILE*/, FULL='/*FULL*/', SKIP=['norikura_cortina/アルプス第11ペアリフト（山岳観光リフト）','tsugaike/栂池ロープウェイ']; // 山岳観光リフトは順位と見出しに入れない
+const ORDER=/*ORDER*/, TILE=/*TILE*/, FULL='/*FULL*/', SKIP=['norikura_cortina/アルプス第11ペアリフト（山岳観光リフト）','tsugaike/栂池ロープウェイ','tsugaike/つが第1ペアリフト','tsugaike/栂池第1ペアリフト']; // 山岳観光リフトと今季休止のリフトは、順位と見出しに入れない
 const TURN=/*TURN*/;
 let zoom=null,OFF=null;
 // 風が流れていく向き(地図の中の角度。右が0、下が90)
