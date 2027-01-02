@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { ids, fileName, makeRelief } from "./relief.mjs";
 import { makePicture } from "./picture.mjs";
+import { makeWind } from "./wind.mjs";
 // 地図のデータ(map/名前1.json, 名前2.json …)
 const mapData = (name, n) => Object.assign({}, ...Array.from({ length: n }, (_, i) => JSON.parse(readFileSync(new URL(`map/${name}${i + 1}.json`, import.meta.url), "utf8"))));
 const mem = {};
@@ -683,4 +684,6 @@ try { if (makePicture(d, { BADGE, CASE_W, DOUBT, GH, GLINE, GO, GSPOT, INK, LIFT
 console.log(`1枚の画像: ${picture || "なし"}`);
 writeFileSync("public/index.html", shareHtml(d).replace("<!--PICTURE-->", picture ? `<a class="one" href="${picture}"><img src="${picture}" alt="全スキー場のリフトとコースの状況を1枚にまとめた画像"></a><p class="hint">画像は押すと拡大、ボタンは公式の運行状況へ</p>` : ""));
 writeFileSync("public/data.json", mem[savePath]);
+// 風リスクのページ。作れなくても、ほかのページは出す
+try { writeFileSync("public/wind.html", makeWind({ CASE_W, GH, GLINE, INK, RIDGE, RIM, SKY, TRAIL, TRAIL_W, areas, escHtml, isGondola, mapName, pictures, placeLabels, rings, smooth })); console.log("風リスク: 作成"); } catch (e) { console.log(`風リスク: ${e}`); }
 for (const x of d.resorts) console.log([x.name, x.own ? "スキー場公式" : "白馬バレー公式", x.updated, `運行中${running(x.lifts)}/${x.lifts.length}`, x.courses ? `コース${x.courses.list.length}${x.courses.error ? " " + x.courses.error : ""}` : "コースなし", x.error].join(" | "));
