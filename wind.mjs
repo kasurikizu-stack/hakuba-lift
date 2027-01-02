@@ -42,7 +42,7 @@ COLS.forEach((col, c) => {
   }
   bottom = Math.max(bottom, y);
 });
-const key = [[20, 430, "#dbe3e5", "#3b5059", "低い 10m/s未満"], [466, 440, "#d9c083", "#33270a", "注意 10〜15m/s"], [922, 440, "#a65a35", "#fff", "高い 15〜18m/s"], [1378, 562, "#74242f", "#fff", "とても高い 18m/s以上"]]
+const key = [[20, 430, "#dbe3e5", "#3b5059", "低い 11m/s未満"], [466, 440, "#d9c083", "#33270a", "注意 11〜13m/s"], [922, 440, "#a65a35", "#fff", "高い 13〜15m/s"], [1378, 562, "#74242f", "#fff", "とても高い 15m/s以上"]]
   .map(([x, w, f, c, t]) => `<rect x="${x}" y="306" width="${w}" height="84" rx="14" fill="${f}"/><text x="${x + w / 2}" y="367" font-size="50" fill="${c}">${t}</text>`).join("");
 const X = '<path class="w" d="M-13-13L13 13M13-13L-13 13"/><path d="M-13-13L13 13M13-13L-13 13"/>', full = `0 0 1960 ${bottom}`;
 const svg = `<svg id="all" class="far" viewBox="${full}" fill="none" text-anchor="middle" role="group" aria-label="全スキー場のリフト図。色は風リスク"><text class="h" id="T1" x="24" y="110" font-size="82">白馬 風リスク</text><text class="h" id="T2" x="24" y="230" font-size="78">予報を読み込み中</text>${key}<g id="K0" class="far"><g class="x" data-s="2" transform="translate(54 444)">${X}</g></g><text id="K1" class="h" x="98" y="463" font-size="54"></text><g id="K2" class="far"><g class="x" data-s="1" transform="translate(800 444)">${X}</g></g><text id="K3" class="h" x="840" y="463" font-size="54"></text>${body}</svg>`;
