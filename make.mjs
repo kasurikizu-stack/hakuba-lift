@@ -619,8 +619,52 @@ let prev = null;
 if (process.env.PAGE_URL) try { const r = await fetch(process.env.PAGE_URL.replace(/\/?$/, "/") + "data.json"); if (r.ok) prev = await r.json(); } catch (e) { console.log(`前回の内容なし: ${e}`); }
 const d = await fetchAll(prev);
 if (d.offline || !d.resorts.some(x => x.lifts.length)) { console.log("どこからも取れなかったので、ページは前のまま残します"); process.exit(1); }
+// ---- リフトの状態の記録(月ごとの CSV)。状態か理由が変わったときだけ1行足す ----
+// 列: 時刻, スキー場, 出どころ(o=スキー場公式, h=表示に使った元の状態), リフト, 状態, 理由, 公式の更新時刻
+// 出どころが run の行は「この時刻に確かめた」印。理由には、取れなかったスキー場が入る
+const logCell = v => `"${String(v ?? "").replace(/\s+/g, " ").trim().replace(/"/g, '""')}"`;
+const logKey = line => { const c = [...line.matchAll(/"((?:[^"]|"")*)"/g)].map(m => m[1]); return { key: c.slice(1, 4).join("|"), value: c.slice(4, 6).join("|") }; };
+function addLog(old, d) {
+  const lines = old.split("\n").filter(Boolean), last = {};
+  for (const l of lines) { const { key, value } = logKey(l); last[key] = value; }
+  const put = (...c) => { const l = [d.fetched, ...c].map(logCell).join(","), { key, value } = logKey(l); if (last[key] !== value) { last[key] = value; lines.push(l); } };
+  for (const x of d.resorts) {
+    if (x.error) continue;
+    for (const l of x.lifts) put(x.id, "h", l.name, l.status, l.note, x.updated);
+    const own = x.courses && x.courses.own;  // コースが読めない回でも、リフトは今回読んだもの
+    if (own) for (const l of own.list) put(x.id, "o", l.name, l.status, l.note, own.updated);
+  }
+  lines.push([d.fetched, "", "run", "", "", d.resorts.filter(x => x.error).map(x => x.id).join(" "), ""].map(logCell).join(","));
+  return lines.join("\n") + "\n";
+}
+// 公開中の記録を読む。まだ無ければ null。通信の失敗は3回まで試し、だめなら throw
+async function readOld(name) {
+  let why = "";
+  for (let i = 0; i < 3; i++) {
+    if (i) await new Promise(r => setTimeout(r, 4000));
+    try {
+      const r = await fetch(process.env.PAGE_URL.replace(/\/?$/, "/") + name + "?" + Date.now(), { cache: "no-store" });
+      if (r.ok) return await r.text();
+      why = String(r.status);
+    } catch (e) { why = String(e); }
+  }
+  if (why === "404") return null;
+  throw new Error(`${name} ${why}`);
+}
+async function makeLog(d) {
+  const name = `log-${d.fetched.slice(0, 7).replace("/", "-")}.csv`, out = {};
+  const index = process.env.PAGE_URL ? await readOld("log.json") : null, names = index ? JSON.parse(index).files : [];
+  for (const n of names) { const t = await readOld(n); if (t === null) throw new Error(`${n} が見つからない`); out[n] = t; }
+  out[name] = addLog(out[name] || "", d);
+  return { ...out, "log.json": JSON.stringify({ updated: d.fetched, files: Object.keys(out).sort() }) };
+}
+let logs;
+try { logs = await makeLog(d); } catch (e) { console.log(`これまでの記録を読めないので、消さないようにページは前のまま残します: ${e}`); process.exit(1); }
+
 judge(d);
 mkdirSync("public", { recursive: true });
+for (const [n, t] of Object.entries(logs)) writeFileSync("public/" + n, t);
+console.log(`記録: ${Object.entries(logs).map(([n, t]) => `${n} ${t.length}字`).join(", ")}`);
 // 背景は前に作ったものがあれば使い、無ければ作る。作れなくてもページは出す
 for (const id of ids) {
   const name = fileName(id);
