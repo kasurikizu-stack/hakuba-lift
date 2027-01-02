@@ -160,6 +160,8 @@ function liftTables(html, triangle) {
   }
   return list;
 }
+// リフトの表が空だったときに読み直すページ(書いていない所は同じページ)
+const SECOND = { norikura: "https://www.hakunori.com/guide/" };
 // リフトだけ読めるところ
 const LIFT_ONLY = { cortina: "https://www.nori-cor.com/" };
 const LIFTS = {
@@ -261,6 +263,11 @@ async function fetchCourses(id, prev) {
   try {
     const [main, extra] = await Promise.all([loadOnce(c.url), c.extra ? loadOnce(c.extra).catch(() => "") : ""]);
     try { own = LIFTS[id](main, extra); } catch (e) { console.log(`${id} リフト: ${e}`); }
+    if (own && !own.list.length) {
+      const first = `${main.length}字 ` + (main.match(/<table[\s\S]*?<\/table>/gi) || []).map(t => clean(t).slice(0, 24)).join(" | ");
+      try { const again = await new Request(SECOND[id] || c.url).loadString(), o = LIFTS[id](again, extra); if (o.list.length) own = o; } catch (e) { console.log(`${id} 読み直し: ${e}`); }
+      own.retry = `${own.list.length ? "読み直して取得" : "読み直しても空"}(1回目: ${first})`;
+    }
     const got = c.parse(main, extra);
     got.hours = {};
     try { if (HOURS[id]) got.hours = HOURS[id](main); } catch (e) { console.log(`${id} 営業時間: ${e}`); }
