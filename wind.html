@@ -72,7 +72,7 @@ const F=/*LIFTS*/;
 const ALL=/*NAMES*/;
 const L=['低い','注意','高い','とても高い'], lv=v=>v>=15?3:v>=13?2:v>=11?1:0;
 const fac=m=>Math.max(.25,Math.min(1,.25+.75*(m-750)/1150));
-const jst=new Date(Date.now()+9*36e5), today=jst.toISOString().slice(0,10), nowH=jst.getUTCHours();
+const jst=new Date(Date.now()+9*36e5), today=jst.toISOString().slice(0,10);let nowH=jst.getUTCHours();
 let D=[], day=0, hour=9, pick={}, got=0, tried=0, bad=false, busy=false;
 const hm=t=>{const j=new Date(t+9*36e5).toISOString();return `${+j.slice(5,7)}/${+j.slice(8,10)} ${j.slice(11,16)}`};
 const WD='日月火水木金土', dn=d=>{const t=new Date(d+'T00:00Z');return `${t.getUTCMonth()+1}/${t.getUTCDate()}(${WD[t.getUTCDay()]})`};
@@ -147,10 +147,14 @@ function draw(){
  $('lt').textContent=zoom?`${A[zoom][0]}の全リフト`:`風が強いリフト(${T})`;
  $('ls').innerHTML=ks.map(k=>{const q=val(k);return `<button class="r" data-k="${esc(k)}"><b>${stop(OFF?.get(k))===2?'<span class="ox" title="公式で停止中">× </span>':''}${zoom?'':esc(where(k))}${esc(ALL[k])}</b><span>${q?rng(q):''}</span>${tag(q,k)}</button>`}).join('');
  panel()}
+// その日でいちばん風が強い時刻。スキー場を開いているときは、その中で。今日は、これからの時刻だけ
+const peak=()=>{const ks=(zoom?keys(zoom):Object.keys(F)).filter(k=>!SKIP.includes(k)),from=D[day]?.d===today&&nowH<=16?nowH:8;let b=-1,t=9;
+ for(const h of H){if(h<from)continue;const v=Math.max(-1,...ks.map(k=>lift(k,h)?.[1]??-1));if(v>b+1e-9){b=v;t=h}}return t};
 const go=(id,k)=>{zoom=id;if(id&&k!==undefined)pick[id]=k;draw();scrollTo(0,0)};
 async function load(){
  if(busy)return;busy=true;tried=Date.now();try{await load2()}finally{busy=false}}
 async function load2(){
+ nowH=new Date(Date.now()+9*36e5).getUTCHours();
  const old=D[day]?.d;
  const u='https://api.open-meteo.com/v1/forecast?latitude=36.58,36.698&longitude=137.81,137.812&models=jma_seamless,gfs_seamless,icon_seamless&hourly=wind_speed_800hPa,wind_direction_800hPa&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=4';
  try{
@@ -164,10 +168,10 @@ async function load2(){
   $('src').innerHTML='<div class="w">風の予報を取得できませんでした。時間をおいて開き直してください。</div>';$('T2').textContent='予報を取得できませんでした';return}
  try{await loadLog()}catch(e){LOG=null}
  const keep=D.findIndex(x=>x.d===old);if(keep>=0){day=keep;draw();return}
- const i=D.findIndex(x=>x.d===today);day=i<0?0:nowH>=16&&i+1<D.length?i+1:i;hour=day===i&&nowH>=8?Math.min(16,nowH):9;
+ const i=D.findIndex(x=>x.d===today);day=i<0?0:nowH>=16&&i+1<D.length?i+1:i;hour=peak();
 
  draw()}
-$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b){day=+b.dataset.i;draw()}});
+$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b){day=+b.dataset.i;hour=peak();draw()}});
 $('hour').addEventListener('input',e=>{hour=+e.target.value;draw()});
 $('back').addEventListener('click',()=>go(null));
 $('next').addEventListener('click',()=>go(ORDER[(ORDER.indexOf(zoom)+1)%ORDER.length]));
