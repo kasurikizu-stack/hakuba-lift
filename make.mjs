@@ -693,7 +693,11 @@ console.log(`記録: ${Object.entries(logs).map(([n, t]) => `${n} ${t.length}字
 for (const id of ids) {
   const name = fileName(id);
   try {
-    const r = process.env.PAGE_URL ? await fetch(process.env.PAGE_URL.replace(/\/?$/, "/") + name).catch(() => null) : null;
+    let r = null;  // 公開した直後は一時的に読めないことがあるので、間をおいて3回まで試す
+    for (let n = 0; n < 3 && process.env.PAGE_URL && !(r && r.ok); n++) {
+      if (n) await new Promise(f => setTimeout(f, 5000));
+      r = await fetch(`${process.env.PAGE_URL.replace(/\/?$/, "/")}${name}?${Date.now()}`, { signal: AbortSignal.timeout(20000) }).catch(e => { console.log(`${name}: ${e}`); return null; });
+    }
     const png = r && r.ok ? Buffer.from(await r.arrayBuffer()) : await makeRelief(id);
     if (!png) { console.log(`${id} 起伏: 標高が足りません`); continue; }
     writeFileSync("public/" + name, png);
