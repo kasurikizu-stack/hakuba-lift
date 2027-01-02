@@ -12,7 +12,7 @@ for(const id of Object.keys(GLINE)){
   const shape=g=>{let px=Math.round(g[0]),py=Math.round(g[1]),t=`M${px} ${py}l`;for(let i=2;i<g.length;i+=2){const a=Math.round(g[i]),b=Math.round(g[i+1]);t+=`${i>2?" ":""}${a-px} ${b-py}`;px=a;py=b}return t+"z"};
   const land=areas(id).map(shape).join(""),track=rings(id).map(v=>shape(smooth(v)).slice(0,-1)).join("");
   const band=(c,w)=>`<path stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${track}"/>`;
-  let o=(pictures[id]?`<image href="${pictures[id]}" width="940" height="${h}" preserveAspectRatio="none"/>`:"")+`<path fill="${SKY}" d="M0 0L${RIDGE[id].map((y,i)=>`${Math.min(i*20,940)} ${Math.max(y,0)}`).join("L")}L940 0z"/>`
+  let o=(pictures[id]?`<image href="${pictures[id]}" width="940" height="${h}" preserveAspectRatio="none" onerror="this.remove()"/>`:"")+`<path fill="${SKY}" d="M0 0L${RIDGE[id].map((y,i)=>`${Math.min(i*20,940)} ${Math.max(y,0)}`).join("L")}L940 0z"/>`
    +`<path stroke="${RIM}" stroke-width="4" stroke-linejoin="round" d="${land}"/>`+band(RIM,CASE_W+3)+`<path fill="#fff" d="${land}"/>`+band("#fff",CASE_W)+band(TRAIL,TRAIL_W);
   const names=Object.keys(L).filter(n=>!/エスカレーター|トロイカ/.test(n)),fs=25;
   const lab=placeLabels(names.map(n=>({t:mapName(n),n,at:L[n]})).sort((a,b)=>isGondola(b.n)-isGondola(a.n)),[], [0,0,940,h],fs);
