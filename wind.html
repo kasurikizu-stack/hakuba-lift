@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>白馬 風リスク(非公式)</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f6,#1b2327);--ink:light-dark(#26343a,#e9eeef);--sub:light-dark(#58686f,#a9b6ba);--line:light-dark(#d3dadb,#36434a);--l0:#dbe3e5;--l1:#d9c083;--l2:#a65a35;--l3:#74242f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans CJK JP",sans-serif}
+.w{max-width:940px;margin:auto;padding-inline:16px}h1,h2,p{margin:0}h2{font-size:22px;font-weight:900;line-height:1.3}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--l1);outline-offset:2px}
+.b0{background:var(--l0);color:#3b5059}.b1{background:var(--l1);color:#33270a}.b2{background:var(--l2);color:#fff}.b3{background:var(--l3);color:#fff}.bx{background:var(--line);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<style>
+.ctl{position:sticky;top:0;z-index:5;background:#37474e;color:#fff;padding:10px 0 4px}
+#days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#days button,#back,#next{min-height:44px;border:1.5px solid #ffffff80;border-radius:8px;background:none;font-weight:700;font-size:15px;padding:0 10px}
+#days button{padding:0}#days [aria-pressed=true]{background:#eef1f1;color:#26343a;border-color:#eef1f1}
+.tm{display:flex;align-items:center;gap:12px;margin-top:6px}#hh{font-size:20px;font-weight:900;width:2.9em;text-align:right;white-space:nowrap}#hour{width:100%;height:38px;display:block;margin:0;accent-color:#cfd8da}
+.tm label{font-weight:700;font-size:15px}.sl{flex:1}.tk{display:flex;justify-content:space-between;font-size:13px;line-height:1.2;margin:-4px -6px 4px;color:#dbe3e5}.tk span{width:36px;text-align:center}
+#src{background:light-dark(#dfe5e6,#2a363c);color:var(--sub);font-size:14px;line-height:1.45;padding:7px 0;font-weight:700}#src:empty{display:none}
+.nav{display:flex;justify-content:space-between;padding-block:8px}.nav #back,.nav #next{border-color:var(--sub);padding:0 14px}[hidden]{display:none!important}
+#all{display:block;width:100%;max-width:900px;margin:auto;height:auto;font-weight:700;font-family:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans CJK JP",sans-serif;background:#edf0f0}
+#all .t{cursor:pointer}#all text.h{fill:#26343a;font-weight:900;text-anchor:start}
+.ln path{stroke-linecap:round}.ln .c{stroke:#fff;stroke-width:10}.ln:not([data-l]) .s{stroke:#8b979e;stroke-width:3;stroke-dasharray:3 9}.ln circle{fill:#24343c}
+.lb rect{fill:#f3f5f6;stroke:#8b979e;stroke-width:2}.lb text{fill:#4a565e}
+[data-l="0"] .s{stroke:#6f8993;stroke-width:5}[data-l="1"] .s{stroke:#b3924a;stroke-width:8}[data-l="2"] .s{stroke:#a65a35;stroke-width:10}[data-l="3"] .s{stroke:#74242f;stroke-width:12}
+[data-l="1"] .c{stroke-width:13}[data-l="2"] .c{stroke-width:15}[data-l="3"] .c{stroke-width:17}
+.far [data-l="0"] .s{stroke-width:8}.far [data-l="1"] .s{stroke-width:13}.far [data-l="2"] .s{stroke-width:16}.far [data-l="3"] .s{stroke-width:18}
+.far [data-l="0"] .c{stroke-width:14}.far [data-l="1"] .c{stroke-width:20}.far [data-l="2"] .c{stroke-width:24}.far [data-l="3"] .c{stroke-width:26}
+.lb[data-l="0"] rect{fill:#fbfcfc;stroke:#6f8993}.lb[data-l="0"] text{fill:#3b5059}
+.lb[data-l="1"] rect{fill:#e3cf9b;stroke:#8d7338}.lb[data-l="1"] text{fill:#33270a}.lb[data-l="2"] rect{fill:#a65a35;stroke:#7b3e20}.lb[data-l="2"] text{fill:#fff}.lb[data-l="3"] rect{fill:#74242f;stroke:#4d141c}.lb[data-l="3"] text{fill:#fff}
+.x{display:none;pointer-events:none}.x path{stroke:#1d282d;stroke-width:8;stroke-linecap:round}.x .w{stroke:#fff;stroke-width:17}.x[data-s="2"],.x[data-s="1"]{display:inline}.x[data-s="1"] path:not(.w){stroke:#87959b;stroke-width:7}
+.far .x path{transform:scale(1.3)}.far .x[data-s="1"] path{transform:scale(1.15)}
+.ox{font-weight:900}.of{grid-column:1/-1;font-size:15px;border-left:0}
+.near .lb.on rect{stroke:#26343a;stroke-width:6}
+.tag{font-weight:900;padding:3px 10px;border-radius:6px;white-space:nowrap;font-size:14px}
+.pn{padding:12px 0 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center}
+.n{font-size:17px;font-weight:900;line-height:1.35}.n small{display:block;font-size:14px;font-weight:500;color:var(--sub)}
+.v{display:grid;justify-items:end;gap:3px;font-size:15px}
+.strip{grid-column:1/-1;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}
+.strip i{font-style:normal;text-align:center;font-size:14px;font-weight:700;line-height:30px;border-radius:4px}.strip i{padding:4px 0}.strip i small{display:block;font-size:11px;line-height:1.1;font-weight:500}.strip i{line-height:1.25}.hrs i{padding:0;line-height:1.3;font-weight:500;color:var(--sub)}
+.strip .on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;width:100%;min-height:46px;background:none;border:0;border-top:1px solid var(--line);padding:6px 0;text-align:left}
+#lt{margin:18px 0 8px}
+.note{background:light-dark(#e7ebec,#222c31);padding:26px 0 34px;margin-top:34px}.note p{margin-top:10px;max-width:42em}.note a{color:inherit}
+</style>
+<div class="ctl"><div class="w"><div id="days" role="group" aria-label="日"></div><div class="tm"><label for="hour">時刻</label><div class="sl"><input id="hour" type="range" min="8" max="16" step="1" value="9"><div class="tk" aria-hidden="true"><span>8時</span><span>10時</span><span>12時</span><span>14時</span><span>16時</span></div></div><span id="hh"></span></div></div></div>
+<div id="src"></div>
+<main><div class="w nav" id="nav" hidden><button id="back">‹ 一覧</button><button id="next"></button></div>
+/*SVG*/
+<div class="w"><div class="pn" id="pn"></div><h2 id="lt"></h2><div id="ls"></div></div></main>
+<section class="note"><div class="w"><h2>確率ではなく、目安です</h2>
+<p>運休の基準はスキー場ごとに違い、公表された共通の数字はありません。ここでは、ペアリフトで多いとされる「15m/sで注意運転、18m/sで停止」を区切りに使っています(日本ケーブルの説明、<a href="https://weathernews.jp/news/202512/170136/">ウェザーニュース</a>)。</p>
+<p>上空およそ1,900mの風を、日本・米国・ドイツの3つの気象モデルで比べ、いちばん強い値を使います。そこへ、リフト上端の高さ(低いほど弱める)、風上6kmまでの地形(高い山があるほど弱める)、線の向き(真横の風ほど強める)を掛けています。割合はどれも仮の値です。</p>
+<p>2027年1月2日は、八方のグラートと黒菱第3が「高い」以上で、実際に終日運休でした。一方、「注意」でも止まったり乗車を制限したりしたリフトがあり、五竜と47は「高い」と出ても止まりませんでした。</p>
+<p>尾根の突風、谷で曲がる風、山を越えて吹き下ろす風、リフトの種類の違い、雪や雷、点検による運休は入っていません。点線(栂池ロープウェイ、T3、パラダイストリプル)は、位置の情報がなく計算していません。乗鞍のアルプス第11(山岳観光リフト)は、順位と見出しに入れていません。今季動いていないリフトにも色が付くことがあります。</p>
+<p><b>× の見方:</b> 濃い×は、公式で「強風」「天候不良」などの理由があるか、一時停止・待機中のリフトです。薄い×は、それ以外の運休(営業期間外、理由の記載なしなど)です。今日の分だけ表示し、選んだ時刻に出ていた公式の内容を使います。</p>
+<p><b>出かける前に:</b> <a href="./">今のリフト運行状況</a></p>
+<p style="font-size:14px">予報: <a href="https://open-meteo.com/">Open-Meteo</a>(CC BY 4.0、気象庁・NOAA・DWDのモデルを加工)。標高: Open-Meteo(Copernicus DEM)。地図: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>(ODbL) / コースの幅と陰影: <a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院「全国最新写真(シームレス)」「標高タイル」</a>を加工して作成。範囲は目安です。</p></div></section>
+<script>
+{
+const $=i=>document.getElementById(i), H=[8,9,10,11,12,13,14,15,16], M=['jma','gfs','icon'];
+// 地図: id → [名前, 予報の地点(0南 1中)]
+const A={jiigatake:['爺ガ岳',0],kashimayari:['鹿島槍',0],sanosaka:['さのさか',0],goryu_hakuba47:['五竜・Hakuba47',1],happo:['八方尾根',1],iwatake:['岩岳',1],tsugaike:['栂池',1],norikura_cortina:['白馬乗鞍・コルチナ',1]};
+// リフト: 「地図id/名前」→ [表示名, 線の向き(度), 上端m, 16方位それぞれの風上の仰角(度、北から時計回り)]
+const F=/*LIFTS*/;
+const ALL=/*NAMES*/;
+const L=['低い','注意','高い','とても高い'], lv=v=>v>=18?3:v>=15?2:v>=10?1:0;
+const fac=m=>Math.max(.25,Math.min(1,.25+.75*(m-750)/1150));
+const jst=new Date(Date.now()+9*36e5), today=jst.toISOString().slice(0,10), nowH=jst.getUTCHours();
+let D=[], day=0, hour=9, pick={};
+const WD='日月火水木金土', dn=d=>{const t=new Date(d+'T00:00Z');return `${t.getUTCMonth()+1}/${t.getUTCDate()}(${WD[t.getUTCDay()]})`};
+const idOf=k=>k.slice(0,k.indexOf('/')), esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const shade=(a,d)=>{const v=q=>{q=(q+16)%16;const i=Math.floor(q);return a[i]+(a[(i+1)%16]-a[i])*(q-i)},p=d/22.5;return .25*v(p-1)+.5*v(p)+.25*v(p+1)};
+const cross=(l,d)=>Math.abs(Math.sin((d-l[1])*Math.PI/180));
+const coef=(l,d)=>fac(l[2])*(d==null?1:Math.max(.6,Math.min(1.1,1.1-.015*Math.max(0,shade(l[3],d))))*(.9+.15*cross(l,d)));
+const raw=(a,h)=>{const d=D[day].a[a],v=M.map(k=>d[k][h-8]).filter(x=>x!=null);return v.length?[Math.min(...v),Math.max(...v),d.dir[h-8]]:null};
+const lift=(k,h)=>{const l=F[k];if(!l)return null;const w=raw(A[idOf(k)][1],h);if(!w)return null;const c=coef(l,w[2]);return [w[0]*c,w[1]*c]};
+const keys=id=>Object.keys(F).filter(k=>idOf(k)===id);
+const compass=d=>['北','北東','東','南東','南','南西','西','北西'][Math.round(d/45)%8];
+const rng=v=>{const a=Math.floor(v[0]),b=Math.floor(v[1]);return (a===b?b:a+'〜'+b)+'m/s'};
+const tag=q=>`<span class="tag b${q?lv(q[1]):'x'}">${q?L[lv(q[1])]:'計算なし'}</span>`;
+const strip=(k,at)=>`<span class="strip">${H.map(h=>{const q=lift(k,h);return `<i class="${q?'b'+lv(q[1]):'bx'}${h===at?' on':''}">${q?Math.floor(q[1])+'<small>m/s</small>':'–'}</i>`}).join('')}</span>`;
+// ---- 公式の運行状況(hakuba-lift の記録)。止まっているリフトに × を付ける ----
+// 2=天候や一時停止で止まっている 1=それ以外の運休 0=止まっていない
+const stop=s=>!s?0:/運休|休止|中止|停止|見合わせ|待機/.test(s[0])||/終日運休/.test(s[1])?(/風|天候|荒天|吹雪|雷/.test(s[1])||/一時停止|待機/.test(s[0])?2:1):0;
+const MAPID={goryu:'goryu_hakuba47',hakuba47:'goryu_hakuba47',norikura:'norikura_cortina',cortina:'norikura_cortina'};
+let LOG=null; // {リフト: [[時刻, 状態, 理由], ...]}
+async function loadLog(){
+ const r=await fetch('log-'+today.slice(0,7)+'.csv?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;
+ const o={},runs=[];for(const l of (await r.text()).split('\n')){const c=[...l.matchAll(/"((?:[^"]|"")*)"/g)].map(m=>m[1].replace(/""/g,'"'));if(c.length<7)continue;
+  if(c[2]==='run'){runs.push(c[0]);continue}if(c[2]!=='h')continue;(o[(MAPID[c[1]]||c[1])+'/'+c[3]]??=[]).push([c[0],c[4],c[5]])}
+ if(!runs.length)throw 0;LOG={o,runs}}
+// 選んだ日時の状態。今日だけ。これからの時刻は、いちばん新しいもの。16時は営業終了の表示が混じるので15時台まで
+const offAt=()=>{if(!LOG||D[day]?.d!==today)return null;
+ const cut=today.replace(/-/g,'/')+' '+(hour>=16?'15:59':String(hour).padStart(2,'0')+':59'),run=LOG.runs.filter(t=>t<=cut).pop();if(!run||run.slice(0,10)!==cut.slice(0,10))return null;
+ return {t:run.slice(11),get:k=>LOG.o[k]?.filter(x=>x[0]<=cut).pop()?.slice(1)}};
+const ORDER=/*ORDER*/, TILE=/*TILE*/, FULL='/*FULL*/', SKIP='norikura_cortina/アルプス第11ペアリフト（山岳観光リフト）'; // 山岳観光リフトは順位と見出しに入れない
+let zoom=null,OFF=null;
+const val=k=>lift(k,hour);
+const score=k=>k===SKIP?-1:val(k)?.[1]??-1;
+const rank=ks=>ks.filter(k=>score(k)>=0).sort((a,b)=>score(b)-score(a));
+const where=k=>/^(goryu|norikura)/.test(k)?'':A[idOf(k)][0]+' ';
+function panel(){
+ const k=zoom&&(pick[zoom]||rank(keys(zoom))[0]);
+ document.querySelectorAll('#all .lb').forEach(g=>g.classList.toggle('on',g.dataset.k===k));
+ if(!k){$('pn').innerHTML='';$('pn').hidden=true;return}$('pn').hidden=false;
+ const l=F[k],name=ALL[k],of=OFF?.get(k),ox=stop(of),note=of&&(ox||/風|天候|見合わせ/.test(of[1]))?`<span class="of">${ox?'<b class="ox">×</b> ':''}公式(${OFF.t}時点): ${esc(of[0])}${of[1]?'。'+esc(of[1]):''}</span>`:'';
+ if(!l){$('pn').innerHTML=`<span class="n">${esc(name)}<small>位置の情報がなく、計算していません</small></span>${tag(null)}${note}`;return}
+ const q=lift(k,hour),dir=raw(A[zoom][1],hour)?.[2],why=[];
+ if(dir!=null){const s=shade(l[3],dir),c=cross(l,dir);why.push(s>=12?'風上の山で弱まる':s<=4?'風上が開けている':'');why.push(c>=.8?'真横に近い風':c<=.35?'線に沿う風':'斜めの風')}
+ $('pn').innerHTML=`<span class="n">${esc(name)}<small>上端${l[2].toLocaleString()}m${why.filter(Boolean).map(t=>'、'+t).join('')}</small></span><span class="v"><b>${q?rng(q):'–'}</b>${tag(q)}</span>${note}<span class="strip hrs">${H.map(h=>`<i>${h}時</i>`).join('')}</span>${strip(k,hour)}`}
+function draw(){
+ const d=D[day],D0=d.d===today?'今日 '+dn(d.d):dn(d.d),T=hour+'時';
+ $('days').innerHTML=D.map((x,i)=>`<button aria-pressed="${i===day}" data-i="${i}">${x.d===today?'今日':dn(x.d)}</button>`).join('');
+ $('hh').textContent=hour+'時';$('hour').value=hour;$('hour').setAttribute('aria-valuetext',hour+'時');
+ document.querySelectorAll('#all [data-k]').forEach(g=>{const q=val(g.dataset.k);if(q)g.dataset.l=lv(q[1]);else delete g.dataset.l});
+ OFF=offAt();let nx=0;
+ document.querySelectorAll('#all [data-x]').forEach(g=>{const v=OFF?stop(OFF.get(g.dataset.x)):0;g.dataset.s=v;if(v===2)nx++});
+ $('K1').textContent=OFF?`天候などで停止 ${nx}本`:'止まっているリフトの×は、今日の営業時間だけ出ます';$('K2').style.display=$('K0').style.display=OFF?'':'none';$('K3').textContent=OFF?`その他の運休(公式 ${OFF.t}時点)`:'';
+ const top=rank(Object.keys(F)),l=top.length?lv(score(top[0])):0,n=top.filter(k=>lv(score(k))===l).length;
+ $('T1').textContent=`白馬 風リスク  ${D0} ${T}`;
+ const f=!top.length?'この日の予報はまだありません':l?`${where(top[0])}${ALL[top[0]]}${n>1?`など${n}本`:''}が「${L[l]}」`:'全リフトで「低い」';
+ $('T2').textContent=f;const w=[...f].reduce((n,c)=>n+(c.charCodeAt(0)<256?.6:1),0)*78;if(w>1860){$('T2').setAttribute('textLength',1860);$('T2').setAttribute('lengthAdjust','spacingAndGlyphs')}else $('T2').removeAttribute('textLength');
+ for(const id of ORDER){const k=rank(keys(id))[0],q=k&&val(k),b=q?lv(q[1]):0,g=$('g-'+id);g.querySelector('rect').setAttribute('fill',['#dbe3e5','#d9c083','#a65a35','#74242f'][b]);const t=g.querySelector('text');t.setAttribute('fill',['#3b5059','#33270a','#fff','#fff'][b]);t.textContent=q?`${L[b]} ${Math.floor(q[1])}m/s`:'–'}
+ const s=$('all');s.setAttribute('viewBox',zoom?TILE[zoom]:FULL);s.setAttribute('class',zoom?'near':'far');
+ $('nav').hidden=!zoom;if(zoom)$('next').textContent=`${A[ORDER[(ORDER.indexOf(zoom)+1)%ORDER.length]][0]} ›`;
+ const ks=zoom?Object.keys(ALL).filter(k=>idOf(k)===zoom).sort((a,b)=>(val(b)?.[1]??-1)-(val(a)?.[1]??-1)):top.slice(0,12);
+ $('lt').textContent=zoom?`${A[zoom][0]}の全リフト`:`風が強いリフト(${T})`;
+ $('ls').innerHTML=ks.map(k=>{const q=val(k);return `<button class="r" data-k="${esc(k)}"><b>${stop(OFF?.get(k))===2?'<span class="ox" title="公式で停止中">× </span>':''}${zoom?'':esc(where(k))}${esc(ALL[k])}</b><span>${q?rng(q):''}</span>${tag(q)}</button>`}).join('');
+ panel()}
+const go=(id,k)=>{zoom=id;if(id&&k!==undefined)pick[id]=k;draw();scrollTo(0,0)};
+async function load(){
+ const u='https://api.open-meteo.com/v1/forecast?latitude=36.58,36.698&longitude=137.81,137.812&models=jma_seamless,gfs_seamless,icon_seamless&hourly=wind_speed_800hPa,wind_direction_800hPa&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=4';
+ try{
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),9000),q=await fetch(u,{signal:c.signal});clearTimeout(t);
+  if(!q.ok)throw 0;const j=await q.json(),T=j[0].hourly.time;
+  D=[...new Set(T.map(x=>x.slice(0,10)))].map(d=>({d,a:j.map(p=>{const g=k=>H.map(h=>{const v=p.hourly[k]?.[T.indexOf(`${d}T${String(h).padStart(2,'0')}:00`)];return v==null?null:+v}),o={};
+   for(const m of M)o[m]=g(`wind_speed_800hPa_${m}_seamless`);const w=M.map(m=>g(`wind_direction_800hPa_${m}_seamless`));o.dir=H.map((_,i)=>w.map(z=>z[i]).find(z=>z!=null)??null);return o})}));
+ }catch(e){
+  $('src').innerHTML='<div class="w">風の予報を取得できませんでした。時間をおいて開き直してください。</div>';$('T2').textContent='予報を取得できませんでした';return}
+ try{await loadLog()}catch(e){LOG=null}
+ const i=D.findIndex(x=>x.d===today);day=i<0?0:nowH>=16&&i+1<D.length?i+1:i;hour=day===i&&nowH>=8?Math.min(16,nowH):9;
+
+ draw()}
+$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b){day=+b.dataset.i;draw()}});
+$('hour').addEventListener('input',e=>{hour=+e.target.value;draw()});
+$('back').addEventListener('click',()=>go(null));
+$('next').addEventListener('click',()=>go(ORDER[(ORDER.indexOf(zoom)+1)%ORDER.length]));
+$('all').addEventListener('click',e=>{const g=e.target.closest('[data-k]'),t=e.target.closest('.t');if(!zoom){if(t)go(t.dataset.id,null)}else if(g){pick[zoom]=g.dataset.k;panel()}});
+$('all').addEventListener('keydown',e=>{const t=e.target.closest('.t');if(t&&!zoom&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(t.dataset.id,null)}});
+$('ls').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)go(idOf(b.dataset.k),b.dataset.k)});
+load();
+}
+</script></body></html>
