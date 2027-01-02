@@ -40,13 +40,20 @@ export function encode(w, h, index, colors) {
 const FINE = JSON.parse(readFileSync(new URL("map/fine1.json", import.meta.url), "utf8"));
 export const ids = Object.keys(FINE);
 export const fileName = id => `relief-${id}-${FINE[id].v}.png`;
+const END = Date.now() + 240000;  // 全体が長引いて、ページの更新が止まらないように
 export async function makeRelief(id) {
   const p = FINE[id], W = 628, S = W / 940, Y0 = p.Y0, SRC = [["dem1a_png", 15], ["dem5a_png", 15], ["dem_png", 14]], Z = p.z.split(" ").map(Number);
-  const load = async url => {
-    try {
-      const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
-      return r.ok ? decode(Buffer.from(await r.arrayBuffer())) : null;
-    } catch (e) { console.log(`${url}: ${e}`); return null; }
+  const load = async url => {  // 一時的な失敗なら3回まで読み直す。404はデータの無い所
+    for (let n = 1; n <= 3 && Date.now() < END; n++) {
+      try {
+        const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
+        if (r.ok) return decode(Buffer.from(await r.arrayBuffer()));
+        if (r.status === 404) return null;
+        console.log(`${url}: ${r.status}`);
+      } catch (e) { console.log(`${url}: ${e}`); }
+      await new Promise(f => setTimeout(f, n * 1000));
+    }
+    return null;
   };
   const px = (x, y) => [p.mi[0] * (x - p.o[0]) + p.mi[1] * (y - p.o[1]), p.mi[2] * (x - p.o[0]) + p.mi[3] * (y - p.o[1])];
   const h = Math.round((p.h + 20 - Y0) * S), need = new Set(), tile = {};
