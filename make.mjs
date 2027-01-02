@@ -224,6 +224,19 @@ function mergeOwn(x, own, ms = Date.now()) {
 const when = x => x.updated.slice(11) + (x.seen ? "確認" : "更新") + (x.own ? "" : "(白馬バレー公式)");
 
 // 自動で読み取れないところは、公式ページへのリンクだけ出す
+// 下のボタンの行き先: 各スキー場が運行状況を出している場所
+const STATUS = [
+  ["爺ガ岳", "https://jiigatake.com/gelande/"],
+  ["鹿島槍", "https://www.kashimayari.net/snow/fields/"],
+  ["さのさか", "https://sanosaka.jp/#:~:text=リフト運行情報"],
+  ["五竜", "https://www.hakubagoryu.jp/ski/gelande/lift-and-gondola-status/"],
+  ["Hakuba47", "https://www.hakubagoryu.jp/ski/gelande/lift-and-gondola-status/#hakuba47"],
+  ["八方尾根", "https://www.happo-one.jp/gelande/lift/"],
+  ["岩岳", "https://iwatake-mountain-resort.com/winter/course_lift#type_lift"],
+  ["栂池", "https://my.getslopes.com/b1c4c0d2-3bb1-7b0a-73fe-33d86e833874/interactive_map"],
+  ["白馬乗鞍", "https://www.hakunori.com/guide/#gelande_info"],
+  ["コルチナ", "https://www.nori-cor.com/#page-gelande:~:text=白馬コルチナスキー場のリフト運行状況"],
+];
 const COURSE_LINK = { tsugaike: "https://www.tsugaike.gr.jp/snow/slopes/", cortina: "https://www.hgp.co.jp/cortina/ski/live/" };
 const clean2 = s => s.replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 
@@ -549,7 +562,7 @@ function shareHtml(d) {
 main{max-width:924px;margin:auto;padding:16px 12px 40px}h1{font-size:19px;line-height:1.3;margin:0}
 h1 small{font-size:13px;font-weight:500;color:#546771}.time{font-size:15px;color:#546771;margin:2px 0 10px}.time b{font-size:18px;color:#c94f00}.old{display:inline-block;background:#fff0d2;color:#6b4000;border-radius:8px;padding:4px 10px;font-size:14px;margin:0 0 10px}
 .one{display:block;max-width:900px;margin:0 auto}.one img{display:block;width:100%;height:auto;aspect-ratio:auto 3/4.07}.hint{font-size:13px;color:#546771;text-align:center;margin:8px 0 2px}
-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 20px}nav a{background:#fff;border-radius:22px;min-height:44px;line-height:44px;padding:0 16px;color:inherit;text-decoration:none;font-size:15px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 20px}nav a{background:#fff;border-radius:22px;min-height:44px;line-height:44px;padding:0 16px;color:inherit;text-decoration:none;font-size:15px}nav small{color:#7b8c95}
 .bar{display:flex;justify-content:space-between;margin:0 0 4px}.bar a{min-height:44px;line-height:44px;text-decoration:none;font-size:16px}
 .detail header,.detail .one,.detail .hint,.detail nav{display:none}.detail .grid{display:block;max-width:760px;margin:0 auto}.detail .bar{max-width:760px;margin:0 auto 4px}
 @media(max-width:600px){.one{margin:0 -12px}}
@@ -566,7 +579,7 @@ footer{font-size:13px;color:#546771;margin-top:18px}
 <p class="time">${e(d.fetched.slice(5))} 時点 ・ 運行中 <b>${running(all)}</b> / ${all.length}基</p></header>
 <p class="old" id="age" hidden></p>
 <!--PICTURE-->
-<nav aria-label="スキー場の詳細">${joined(d.resorts).map(x => `<a href="#${x.id}">${e(x.name)}</a>`).join("")}</nav>
+<nav aria-label="各スキー場の公式の運行状況">${STATUS.map(([n, u]) => `<a href="${e(u)}">${n}<small> ↗</small></a>`).join("")}</nav>
 <div class="bar" hidden><a href="#">‹ 一覧</a><a id="next" href="#"></a></div>
 <div class="grid">
 ${cards}
@@ -617,6 +630,6 @@ for (const id of ids) {
 let picture = "";
 try { if (makePicture(d, { BADGE, CASE_W, DOUBT, GH, GLINE, GO, GSPOT, INK, LIFT_COLOR, PLAN, PLAN_TEXT, RIDGE, RIM, SKY, TRAIL, TRAIL_W, areas, d, isGondola, isPlan, joined, jst, liftKind, mapName, mark, numColor, pictures, placeLabels, rim, rings, running, smooth, sortLifts, tagColor, when })) picture = `all.jpg?${d.fetched.replace(/\D/g, "")}`; } catch (e) { console.log(`1枚の画像: ${e}`); }
 console.log(`1枚の画像: ${picture || "なし"}`);
-writeFileSync("public/index.html", shareHtml(d).replace("<!--PICTURE-->", picture ? `<a class="one" href="${picture}"><img src="${picture}" alt="全スキー場のリフトとコースの状況を1枚にまとめた画像"></a><p class="hint">押すと大きく開きます。下のボタンから各スキー場の詳細へ</p>` : ""));
+writeFileSync("public/index.html", shareHtml(d).replace("<!--PICTURE-->", picture ? `<a class="one" href="${picture}"><img src="${picture}" alt="全スキー場のリフトとコースの状況を1枚にまとめた画像"></a><p class="hint">画像は押すと拡大、ボタンは公式の運行状況へ</p>` : ""));
 writeFileSync("public/data.json", mem[savePath]);
 for (const x of d.resorts) console.log([x.name, x.own ? "スキー場公式" : "白馬バレー公式", x.updated, `運行中${running(x.lifts)}/${x.lifts.length}`, x.courses ? `コース${x.courses.list.length}${x.courses.error ? " " + x.courses.error : ""}` : "コースなし", x.error].join(" | "));
